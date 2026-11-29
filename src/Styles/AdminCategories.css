@@ -1,0 +1,262 @@
+
+/* PÁGINA */
+
+.admin-categories {
+    width: 100%;
+    max-width: 1500px;
+    margin: 20px auto;
+}
+
+/* ENCABEZADO */
+
+.admin-categories-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    margin-bottom: 30px;
+}
+
+.admin-categories-heading span {
+    color: #A78BFA;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.admin-categories-heading h1 {
+    color: #FFFFFF;
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.admin-categories-heading p {
+    color: #B8B8C5;
+    font-size: 14px;
+}
+
+/* BOTÓN NUEVA CATEGORÍA */
+
+.admin-add-category {
+    display: inline-block;
+    padding: 13px 18px;
+
+    background-color: #8B5CF6;
+    border: none;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: bold;
+
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.admin-add-category:hover {
+    background-color: #7C3AED;
+}
+
+/* CONTROLES */
+
+.admin-categories-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.admin-categories-controls input,
+.admin-categories-controls select {
+    padding: 13px;
+
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.admin-categories-controls input {
+    flex: 1;
+}
+
+.admin-categories-controls select {
+    min-width: 180px;
+}
+
+.admin-categories-controls input:focus,
+.admin-categories-controls select:focus {
+    outline: none;
+    border-color: #8B5CF6;
+}
+
+.admin-categories-controls input::placeholder {
+    color: #777786;
+}
+
+/* PANEL */
+
+.admin-categories-panel {
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 10px;
+    padding: 23px;
+}
+
+/* ENCABEZADO DE TABLA */
+
+.admin-categories-table-heading {
+    margin-bottom: 22px;
+}
+
+.admin-categories-table-heading h2 {
+    color: #FFFFFF;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.admin-categories-table-heading p {
+    color: #A1A1AA;
+    font-size: 12px;
+}
+
+/* TABLA */
+
+.admin-categories-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-categories-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-categories-table th {
+    padding: 14px 12px;
+
+    color: #A1A1AA;
+    font-size: 11px;
+
+    border-bottom: 1px solid #393347;
+}
+
+.admin-categories-table td {
+    padding: 17px 12px;
+
+    color: #C4C4D0;
+    font-size: 12px;
+
+    border-bottom: 1px solid #302D40;
+}
+
+.admin-categories-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-categories-table tbody tr:hover {
+    background-color: #242133;
+}
+
+.admin-categories-table td strong {
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+/* ESTADOS */
+
+.admin-category-active,
+.admin-category-inactive {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.admin-category-active {
+    background-color: #1D3A2B;
+    color: #4ADE80;
+}
+
+.admin-category-inactive {
+    background-color: #3B252A;
+    color: #F87171;
+}
+
+/* ACCIONES */
+
+.admin-category-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* ESTILOS COMPARTIDOS PARA BOTONES Y LINKS */
+
+.admin-category-actions button,
+.admin-category-actions a {
+    display: inline-block;
+    padding: 7px 10px;
+
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: bold;
+
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* EDITAR */
+
+.admin-category-edit {
+    background-color: #302744;
+    border: 1px solid #8B5CF6;
+    color: #C4B5FD;
+}
+
+/* DESACTIVAR */
+
+.admin-category-disable {
+    background-color: #30202C;
+    border: 1px solid #71343D;
+    color: #F87171;
+}
+
+/* HOVER DE ACCIONES */
+
+.admin-category-actions button:hover,
+.admin-category-actions a:hover {
+    opacity: 0.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .admin-categories-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-categories-controls {
+        flex-direction: column;
+    }
+
+    .admin-categories-controls input,
+    .admin-categories-controls select {
+        width: 100%;
+    }
+
+    .admin-categories-panel {
+        padding: 12px;
+    }
+
+}
+
