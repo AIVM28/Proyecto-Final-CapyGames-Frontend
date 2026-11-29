@@ -1,10 +1,25 @@
+import { Link, NavLink, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 import "../Styles/Header.css";
-import { Link, NavLink } from "react-router";
 
 function Header() {
+    const { user, isAuthenticated, isAdmin, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const nombre =
+        user?.nombre ||
+        user?.Nombre ||
+        user?.name ||
+        user?.Name ||
+        "Usuario";
+
+    function handleLogout() {
+        logout();
+        navigate("/");
+    }
+
     return (
         <header className="header">
-
             <div className="header-container">
 
                 {/* LOGO */}
@@ -15,7 +30,6 @@ function Header() {
 
                 {/* NAVEGACIÓN */}
                 <nav className="nav-menu">
-
                     <NavLink
                         to="/"
                         end
@@ -39,32 +53,69 @@ function Header() {
                         Ofertas
                     </Link>
 
+                    {isAdmin && (
+                        <Link to="/admin" className="nav-link">
+                            Administración
+                        </Link>
+                    )}
                 </nav>
-
 
                 {/* ACCIONES */}
                 <div className="header-actions">
 
                     <div className="search-box">
                         <span className="search-icon">⌕</span>
+
                         <input
                             type="text"
                             placeholder="Buscar videojuegos..."
                         />
                     </div>
 
-                    <Link to="/login" className="header-button user-button">
-                        ♙
-                    </Link>
+                    {isAuthenticated ? (
+                        <>
+                            <Link
+                                to="/perfil"
+                                className="header-button user-button"
+                                title="Mi perfil"
+                            >
+                                ♙
+                            </Link>
 
-                    <Link to="/carrito" className="header-button cart-button">
+                            <span className="header-user-name">
+                                {nombre}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="header-button logout-button"
+                                onClick={handleLogout}
+                                title="Cerrar sesión"
+                            >
+                                ↪
+                            </button>
+                        </>
+                    ) : (
+                        <Link
+                            to="/login"
+                            className="header-button user-button"
+                            title="Iniciar sesión"
+                        >
+                            ♙
+                        </Link>
+                    )}
+
+                    <Link
+                        to="/carrito"
+                        className="header-button cart-button"
+                        title="Carrito"
+                    >
                         🛒
                     </Link>
 
                 </div>
 
             </div>
-
         </header>
     );
 }

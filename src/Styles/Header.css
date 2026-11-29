@@ -192,3 +192,20 @@
         font-size: 12px;
     }
 }
+
+.header-user-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.logout-button {
+    cursor: pointer;
+    border: none;
+    font: inherit;
+}
+
+.logout-button:hover {
+    opacity: 0.8;
+}
