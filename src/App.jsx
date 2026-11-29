@@ -1,5 +1,5 @@
-
-import { Routes, Route, Outlet } from "react-router";
+import { Routes, Route, Outlet, Navigate } from "react-router";
+import { useAuth } from "./context/AuthContext";
 
 // Componentes
 import Header from "./Components/Header";
@@ -25,6 +25,7 @@ import AdminProducts from "./pages/AdminProducts";
 import AdminProductForm from "./pages/AdminProductForm";
 import AdminCategories from "./pages/AdminCategories";
 import AdminCategoryForm from "./pages/AdminCategoryForm";
+import AdminOrders from "./pages/AdminOrders";
 
 // Layout de la tienda pública
 function StoreLayout() {
@@ -37,127 +38,71 @@ function StoreLayout() {
     );
 }
 
+// Evita el acceso al panel sin permisos de administrador
+function AdminRoute() {
+    const { loadingSession, isAuthenticated, isAdmin } = useAuth();
+
+    if (loadingSession) {
+        return <div className="admin-route-loading">Verificando sesión...</div>;
+    }
+
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (!isAdmin) {
+        return <Navigate to="/" replace />;
+    }
+
+    return <AdminLayout />;
+}
+
 function App() {
     return (
         <Routes>
-
             {/* TIENDA PÚBLICA */}
             <Route element={<StoreLayout />}>
-
                 <Route path="/" element={<Home />} />
-
-                <Route
-                    path="/productos"
-                    element={<Products />}
-                />
-
-                <Route
-                    path="/productos/:id"
-                    element={<ProductDetail />}
-                />
-
-                <Route
-                    path="/login"
-                    element={<Login />}
-                />
-
-                <Route
-                    path="/registro"
-                    element={<Register />}
-                />
-
-                <Route
-                    path="/carrito"
-                    element={<Cart />}
-                />
-
-                <Route
-                    path="/direcciones"
-                    element={<Addresses />}
-                />
-
-                <Route
-                    path="/checkout"
-                    element={<Checkout />}
-                />
-
-                <Route
-                    path="/pedidos"
-                    element={<MyOrders />}
-                />
-
-                <Route
-                    path="/perfil"
-                    element={<Profile />}
-                />
-
-                <Route
-                    path="*"
-                    element={<NotFound />}
-                />
-
+                <Route path="/productos" element={<Products />} />
+                <Route path="/productos/:id" element={<ProductDetail />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/registro" element={<Register />} />
+                <Route path="/carrito" element={<Cart />} />
+                <Route path="/direcciones" element={<Addresses />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/pedidos" element={<MyOrders />} />
+                <Route path="/perfil" element={<Profile />} />
+                <Route path="*" element={<NotFound />} />
             </Route>
 
-            {/* PANEL ADMINISTRATIVO */}
-            <Route
-                path="/admin"
-                element={<AdminLayout />}
-            >
-
-                <Route
-                    index
-                    element={<AdminDashboard />}
-                />
+            {/* PANEL ADMINISTRATIVO PROTEGIDO */}
+            <Route path="/admin" element={<AdminRoute />}>
+                <Route index element={<AdminDashboard />} />
 
                 {/* PRODUCTOS */}
-                <Route
-                    path="productos"
-                    element={<AdminProducts />}
-                />
-
-                <Route
-                    path="productos/nuevo"
-                    element={<AdminProductForm />}
-                />
-
+                <Route path="productos" element={<AdminProducts />} />
+                <Route path="productos/nuevo" element={<AdminProductForm />} />
                 <Route
                     path="productos/:id/editar"
                     element={<AdminProductForm />}
                 />
 
                 {/* CATEGORÍAS */}
-                <Route
-                    path="categorias"
-                    element={<AdminCategories />}
-                />
-
-                {/* PEDIDOS: PENDIENTE */}
-                <Route
-                    path="pedidos"
-                    element={
-                        <div className="admin-placeholder">
-                            <span>ADMINISTRACIÓN</span>
-                            <h1>Gestión de pedidos</h1>
-                            <p>Este módulo se desarrollará próximamente.</p>
-                        </div>
-                    }
-                />
-
+                <Route path="categorias" element={<AdminCategories />} />
                 <Route
                     path="categorias/nueva"
                     element={<AdminCategoryForm />}
                 />
-
                 <Route
                     path="categorias/:id/editar"
                     element={<AdminCategoryForm />}
                 />
 
+                {/* PEDIDOS */}
+                <Route path="pedidos" element={<AdminOrders />} />
             </Route>
-
         </Routes>
     );
 }
 
 export default App;
-

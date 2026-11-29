@@ -1,23 +1,118 @@
-
-import products from "../data/products";
-import categories from "../data/categorias";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
+
+import productService from "../services/productService";
+import categoryService from "../services/categoryService";
 
 import "../Styles/AdminProducts.css";
 
 function AdminProducts() {
+    const [productos, setProductos] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [busqueda, setBusqueda] = useState("");
+    const [filtroCategoria, setFiltroCategoria] = useState("todas");
+    const [filtroEstado, setFiltroEstado] = useState("todos");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [procesandoId, setProcesandoId] = useState(null);
+
+    const extraerLista = (respuesta) => {
+        if (Array.isArray(respuesta)) return respuesta;
+        if (Array.isArray(respuesta?.data)) return respuesta.data;
+        if (Array.isArray(respuesta?.productos)) return respuesta.productos;
+        if (Array.isArray(respuesta?.categorias)) return respuesta.categorias;
+        if (Array.isArray(respuesta?.items)) return respuesta.items;
+        return [];
+    };
+
+    const cargarDatos = async () => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const [productosRespuesta, categoriasRespuesta] =
+                await Promise.all([
+                    productService.obtenerTodos(),
+                    categoryService.obtenerTodas(),
+                ]);
+
+            setProductos(extraerLista(productosRespuesta));
+            setCategorias(extraerLista(categoriasRespuesta));
+        } catch (err) {
+            setError(err.message || "No fue posible cargar los productos.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        cargarDatos();
+    }, []);
+
+    const productosFiltrados = useMemo(() => {
+        return productos.filter((producto) => {
+            const nombre = (producto.nombre || "").toLowerCase();
+            const coincideBusqueda = nombre.includes(busqueda.toLowerCase());
+
+            const coincideCategoria =
+                filtroCategoria === "todas" ||
+                String(producto.categoriaId) === filtroCategoria;
+
+            const activo = producto.activo !== false;
+            const coincideEstado =
+                filtroEstado === "todos" ||
+                (filtroEstado === "activos" && activo) ||
+                (filtroEstado === "inactivos" && !activo);
+
+            return coincideBusqueda && coincideCategoria && coincideEstado;
+        });
+    }, [productos, busqueda, filtroCategoria, filtroEstado]);
+
+    const productosActivos = productos.filter(
+        (producto) => producto.activo !== false
+    ).length;
+
+    const productosStockBajo = productos.filter(
+        (producto) =>
+            producto.activo !== false &&
+            Number(producto.stock) <= 5
+    ).length;
+
+    const obtenerNombreCategoria = (categoriaId) => {
+        const categoria = categorias.find(
+            (item) => String(item.id) === String(categoriaId)
+        );
+
+        return categoria?.nombre || "Sin categoría";
+    };
+
+    const desactivarProducto = async (producto) => {
+        const confirmado = window.confirm(
+            `¿Deseas desactivar "${producto.nombre}"?`
+        );
+
+        if (!confirmado) return;
+
+        setProcesandoId(producto.id);
+        setError("");
+
+        try {
+            await productService.eliminar(producto.id);
+            await cargarDatos();
+        } catch (err) {
+            setError(err.message || "No fue posible desactivar el producto.");
+        } finally {
+            setProcesandoId(null);
+        }
+    };
 
     return (
         <main className="admin-products">
 
-            {/* ENCABEZADO */}
             <div className="admin-products-heading">
-
                 <div>
-                    <span>ADMINISTRACIÓN / INVENTARIO</span>
-
+                    <span>ADMINISTRACIÓN / CATÁLOGO</span>
                     <h1>Gestión de productos</h1>
-
                     <p>
                         Administra el catálogo de videojuegos de CapyGames.
                     </p>
@@ -29,154 +124,191 @@ function AdminProducts() {
                 >
                     + NUEVO PRODUCTO
                 </Link>
-
             </div>
 
-            {/* CONTROLES */}
-            <section className="admin-products-controls">
+            <section className="admin-products-stats">
+                <article className="admin-products-stat">
+                    <span>Total de productos</span>
+                    <strong>{productos.length}</strong>
+                </article>
 
+                <article className="admin-products-stat">
+                    <span>Productos activos</span>
+                    <strong>{productosActivos}</strong>
+                </article>
+
+                <article className="admin-products-stat">
+                    <span>Stock bajo (≤ 5)</span>
+                    <strong>{productosStockBajo}</strong>
+                </article>
+            </section>
+
+            <section className="admin-products-controls">
                 <input
-                    type="text"
-                    placeholder="Buscar producto por nombre..."
+                    type="search"
+                    placeholder="Buscar producto..."
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
                 />
 
-                <select defaultValue="">
-                    <option value="">Todas las categorías</option>
+                <select
+                    value={filtroCategoria}
+                    onChange={(e) => setFiltroCategoria(e.target.value)}
+                >
+                    <option value="todas">Todas las categorías</option>
 
-                    {categories.map((category) => (
-                        <option
-                            value={category.id}
-                            key={category.id}
-                        >
-                            {category.nombre}
+                    {categorias.map((categoria) => (
+                        <option key={categoria.id} value={String(categoria.id)}>
+                            {categoria.nombre}
                         </option>
                     ))}
                 </select>
 
-                <select defaultValue="todos">
+                <select
+                    value={filtroEstado}
+                    onChange={(e) => setFiltroEstado(e.target.value)}
+                >
                     <option value="todos">Todos los estados</option>
-                    <option value="activo">Activos</option>
-                    <option value="inactivo">Inactivos</option>
+                    <option value="activos">Activos</option>
+                    <option value="inactivos">Inactivos</option>
                 </select>
-
             </section>
 
-            {/* TABLA */}
             <section className="admin-products-panel">
 
                 <div className="admin-products-table-heading">
-
                     <div>
                         <h2>Productos registrados</h2>
-
                         <p>
-                            {products.length} productos en el catálogo
+                            {productosFiltrados.length} productos encontrados
                         </p>
                     </div>
-
                 </div>
 
-                <div className="admin-products-table-container">
+                {loading ? (
+                    <div className="admin-products-message">
+                        Cargando productos...
+                    </div>
+                ) : error ? (
+                    <div className="admin-products-message admin-products-error">
+                        <p>{error}</p>
+                        <button type="button" onClick={cargarDatos}>
+                            Reintentar
+                        </button>
+                    </div>
+                ) : productosFiltrados.length === 0 ? (
+                    <div className="admin-products-message">
+                        No se encontraron productos.
+                    </div>
+                ) : (
+                    <div className="admin-products-table-container">
+                        <table className="admin-products-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
 
-                    <table className="admin-products-table">
+                            <tbody>
+                                {productosFiltrados.map((producto) => {
+                                    const activo = producto.activo !== false;
+                                    const stock = Number(producto.stock || 0);
 
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Producto</th>
-                                <th>Categoría</th>
-                                <th>Precio</th>
-                                <th>Stock</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
+                                    return (
+                                        <tr key={producto.id}>
+                                            <td>#{producto.id}</td>
 
-                        <tbody>
+                                            <td>
+                                                <strong>{producto.nombre}</strong>
+                                            </td>
 
-                            {products.map((product) => {
+                                            <td>
+                                                {obtenerNombreCategoria(
+                                                    producto.categoriaId
+                                                )}
+                                            </td>
 
-                                const categoria = categories.find(
-                                    (item) => item.id === product.categoriaId
-                                );
+                                            <td>
+                                                $
+                                                {Number(
+                                                    producto.precio || 0
+                                                ).toLocaleString("es-MX", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                })}
+                                            </td>
 
-                                return (
-                                    <tr key={product.id}>
-
-                                        <td>#{product.id}</td>
-
-                                        <td>
-                                            <strong>
-                                                {product.nombre}
-                                            </strong>
-                                        </td>
-
-                                        <td>
-                                            {categoria
-                                                ? categoria.nombre
-                                                : "Sin categoría"}
-                                        </td>
-
-                                        <td>
-                                            ${Number(product.precio).toFixed(2)}
-                                        </td>
-
-                                        <td>
-                                            <span className={
-                                                `admin-stock-value ${
-                                                    product.stock <= 5
-                                                        ? "low-stock"
-                                                        : ""
-                                                }`
-                                            }>
-                                                {product.stock}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <span className={
-                                                product.activo
-                                                    ? "admin-product-active"
-                                                    : "admin-product-inactive"
-                                            }>
-                                                {product.activo
-                                                    ? "Activo"
-                                                    : "Inactivo"}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <div className="admin-product-actions">
-
-                                                <Link
-                                                    to={`/admin/productos/${product.id}/editar`}
-                                                    className="admin-edit-product"
+                                            <td>
+                                                <span
+                                                    className={
+                                                        stock <= 5
+                                                            ? "admin-product-low-stock"
+                                                            : ""
+                                                    }
                                                 >
-                                                    Editar
-                                                </Link>
+                                                    {stock}
+                                                </span>
+                                            </td>
 
-                                                <button
-                                                    type="button"
-                                                    className="admin-disable-product"
+                                            <td>
+                                                <span
+                                                    className={
+                                                        activo
+                                                            ? "admin-product-active"
+                                                            : "admin-product-inactive"
+                                                    }
                                                 >
-                                                    Desactivar
-                                                </button>
+                                                    {activo
+                                                        ? "Activo"
+                                                        : "Inactivo"}
+                                                </span>
+                                            </td>
 
-                                            </div>
-                                        </td>
+                                            <td>
+                                                <div className="admin-product-actions">
+                                                    <Link
+                                                        to={`/admin/productos/${producto.id}/editar`}
+                                                        className="admin-product-edit"
+                                                    >
+                                                        Editar
+                                                    </Link>
 
-                                    </tr>
-                                );
-                            })}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
+                                                    {activo && (
+                                                        <button
+                                                            type="button"
+                                                            className="admin-product-disable"
+                                                            disabled={
+                                                                procesandoId ===
+                                                                producto.id
+                                                            }
+                                                            onClick={() =>
+                                                                desactivarProducto(
+                                                                    producto
+                                                                )
+                                                            }
+                                                        >
+                                                            {procesandoId ===
+                                                            producto.id
+                                                                ? "Procesando..."
+                                                                : "Desactivar"}
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </section>
-
         </main>
     );
 }

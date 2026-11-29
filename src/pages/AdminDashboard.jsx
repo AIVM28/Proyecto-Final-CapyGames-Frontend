@@ -1,206 +1,249 @@
+import { useEffect, useState } from "react";
+import adminService from "../services/adminService";
+import productService from "../services/productService";
 import "../Styles/AdminDashboard.css";
 
-
 function AdminDashboard() {
+    const [summary, setSummary] = useState(null);
+    const [orders, setOrders] = useState([]);
+    const [lowStock, setLowStock] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    // Datos provisionales para el diseño
-    const resumen = {
-        totalPedidos: 128,
-        ventasTotales: 45890,
-        productosStockBajo: 4
+    // Obtiene la información del panel
+    const loadDashboard = async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const [summaryResponse, ordersResponse, productsResponse] =
+                await Promise.all([
+                    adminService.obtenerResumen(),
+                    adminService.obtenerPedidos(),
+                    productService.obtenerTodos(),
+                ]);
+
+            const summaryData =
+                summaryResponse?.data || summaryResponse?.resumen || summaryResponse;
+
+            const ordersData = Array.isArray(ordersResponse)
+                ? ordersResponse
+                : ordersResponse?.data ||
+                  ordersResponse?.pedidos ||
+                  ordersResponse?.items ||
+                  [];
+
+            const productsData = Array.isArray(productsResponse)
+                ? productsResponse
+                : productsResponse?.data ||
+                  productsResponse?.productos ||
+                  productsResponse?.items ||
+                  [];
+
+            setSummary(summaryData);
+            setOrders(ordersData);
+
+            // Identifica productos activos con cinco unidades o menos
+            setLowStock(
+                productsData.filter(
+                    (product) =>
+                        product.stock <= 5 &&
+                        product.activo !== false &&
+                        product.activa !== false
+                )
+            );
+        } catch (err) {
+            setError(err.message || "No se pudo cargar el dashboard.");
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const pedidos = [
-        {
-            id: 1,
-            folio: "CG-0001",
-            cliente: "María González",
-            total: 1398,
-            estado: "Pendiente"
-        },
-        {
-            id: 2,
-            folio: "CG-0002",
-            cliente: "Carlos López",
-            total: 899,
-            estado: "Enviado"
-        },
-        {
-            id: 3,
-            folio: "CG-0003",
-            cliente: "Ana Martínez",
-            total: 699,
-            estado: "Entregado"
-        }
-    ];
+    useEffect(() => {
+        loadDashboard();
+    }, []);
 
-    const productosBajoStock = [
-        {
-            id: 1,
-            nombre: "DOOM Eternal",
-            stock: 3
-        },
-        {
-            id: 2,
-            nombre: "Elden Ring",
-            stock: 5
-        },
-        {
-            id: 3,
-            nombre: "Resident Evil 4",
-            stock: 2
-        }
-    ];
+    const totalProducts =
+        summary?.totalProductos ??
+        summary?.productos ??
+        summary?.cantidadProductos ??
+        0;
+
+    const totalOrders =
+        summary?.totalPedidos ??
+        summary?.pedidos ??
+        summary?.cantidadPedidos ??
+        orders.length;
+
+    const totalSales =
+        summary?.totalVentas ??
+        summary?.ventas ??
+        summary?.ingresos ??
+        summary?.ventasTotales ??
+        0;
+
+    const pendingOrders =
+        summary?.pedidosPendientes ??
+        summary?.pendientes ??
+        orders.filter((order) =>
+            ["pendiente", "pending"].includes(
+                (order.estado || "").toLowerCase()
+            )
+        ).length;
+
+    const formatCurrency = (value) =>
+        new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: "MXN",
+        }).format(Number(value) || 0);
+
+    const getOrderId = (order) =>
+        order.id ?? order.pedidoId ?? order.numeroPedido ?? "—";
+
+    const getCustomer = (order) =>
+        order.clienteNombre ??
+        order.nombreCliente ??
+        order.cliente?.nombre ??
+        order.usuario?.nombre ??
+        "Cliente";
+
+    const getOrderTotal = (order) =>
+        order.total ?? order.totalPedido ?? order.monto ?? 0;
+
+    if (loading) {
+        return (
+            <section className="admin-dashboard">
+                <div className="admin-dashboard-message">
+                    Cargando dashboard...
+                </div>
+            </section>
+        );
+    }
+
+    if (error) {
+        return (
+            <section className="admin-dashboard">
+                <div className="admin-dashboard-error">
+                    <h2>No se pudo cargar el dashboard</h2>
+                    <p>{error}</p>
+                    <button onClick={loadDashboard}>Reintentar</button>
+                </div>
+            </section>
+        );
+    }
 
     return (
-        <main className="admin-dashboard">
-
-            <header className="admin-heading">
-
+        <section className="admin-dashboard">
+            <header className="admin-dashboard-header">
                 <div>
-                    <span>CAPYGAMES / ADMINISTRACIÓN</span>
-
-                    <h1>Panel de administración</h1>
-
-                    <p>
-                        Resumen general de tu tienda.
-                    </p>
+                    <h1>Dashboard</h1>
+                    <p>Resumen general de CapyGames.</p>
                 </div>
 
+                <button
+                    className="admin-dashboard-refresh"
+                    onClick={loadDashboard}
+                >
+                    Actualizar
+                </button>
             </header>
 
-            {/* INDICADORES */}
-            <section className="admin-stats">
-
-                <article className="admin-stat-card">
-
-                    <div className="admin-stat-icon">
-                        <span>▣</span>
-                    </div>
-
-                    <p>Total de pedidos</p>
-
-                    <h2>{resumen.totalPedidos}</h2>
-
+            <div className="admin-dashboard-stats">
+                <article className="admin-dashboard-stat">
+                    <span>Total de productos</span>
+                    <strong>{totalProducts}</strong>
                 </article>
 
-                <article className="admin-stat-card">
-
-                    <div className="admin-stat-icon">
-                        <span>$</span>
-                    </div>
-
-                    <p>Ventas totales</p>
-
-                    <h2>
-                        ${resumen.ventasTotales.toLocaleString("es-MX")}
-                    </h2>
-
+                <article className="admin-dashboard-stat">
+                    <span>Total de pedidos</span>
+                    <strong>{totalOrders}</strong>
                 </article>
 
-                <article className="admin-stat-card">
-
-                    <div className="admin-stat-icon">
-                        <span>▤</span>
-                    </div>
-
-                    <p>Productos con stock bajo</p>
-
-                    <h2>{resumen.productosStockBajo}</h2>
-
+                <article className="admin-dashboard-stat">
+                    <span>Ventas totales</span>
+                    <strong>{formatCurrency(totalSales)}</strong>
                 </article>
 
-            </section>
+                <article className="admin-dashboard-stat">
+                    <span>Pedidos pendientes</span>
+                    <strong>{pendingOrders}</strong>
+                </article>
+            </div>
 
-            {/* INFORMACIÓN ADMINISTRATIVA */}
-            <section className="admin-content">
-
-                {/* PEDIDOS RECIENTES */}
-                <div className="admin-panel">
-
-                    <h2>Pedidos recientes</h2>
-
-                    <div className="admin-table-container">
-
-                        <table className="admin-table">
-
-                            <thead>
-                                <tr>
-                                    <th>Folio</th>
-                                    <th>Cliente</th>
-                                    <th>Total</th>
-                                    <th>Estado</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                {pedidos.map((pedido) => (
-
-                                    <tr key={pedido.id}>
-
-                                        <td>{pedido.folio}</td>
-
-                                        <td>{pedido.cliente}</td>
-
-                                        <td>
-                                            ${pedido.total.toFixed(2)}
-                                        </td>
-
-                                        <td>
-                                            <span className={
-                                                `admin-order-status ${pedido.estado.toLowerCase()}`
-                                            }>
-                                                {pedido.estado}
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-                                ))}
-
-                            </tbody>
-
-                        </table>
-
+            <div className="admin-dashboard-sections">
+                <section className="admin-dashboard-panel">
+                    <div className="admin-dashboard-panel-header">
+                        <h2>Pedidos recientes</h2>
                     </div>
 
-                </div>
+                    {orders.length === 0 ? (
+                        <p className="admin-dashboard-empty">
+                            No hay pedidos disponibles.
+                        </p>
+                    ) : (
+                        <div className="admin-dashboard-orders">
+                            {orders.slice(0, 5).map((order, index) => (
+                                <article
+                                    className="admin-dashboard-order"
+                                    key={getOrderId(order) ?? index}
+                                >
+                                    <div>
+                                        <strong>
+                                            Pedido #{getOrderId(order)}
+                                        </strong>
+                                        <span>{getCustomer(order)}</span>
+                                    </div>
 
-                {/* STOCK BAJO */}
-                <div className="admin-panel">
+                                    <div className="admin-dashboard-order-info">
+                                        <strong>
+                                            {formatCurrency(getOrderTotal(order))}
+                                        </strong>
+                                        <span>
+                                            {order.estado || "Sin estado"}
+                                        </span>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
 
-                    <h2>Productos con stock bajo</h2>
-
-                    <div className="admin-stock-list">
-
-                        {productosBajoStock.map((producto) => (
-
-                            <div
-                                className="admin-stock-item"
-                                key={producto.id}
-                            >
-
-                                <div>
-                                    <h3>{producto.nombre}</h3>
-                                    <p>Inventario disponible</p>
-                                </div>
-
-                                <strong>
-                                    {producto.stock} unidades
-                                </strong>
-
-                            </div>
-
-                        ))}
-
+                <section className="admin-dashboard-panel">
+                    <div className="admin-dashboard-panel-header">
+                        <h2>Stock bajo</h2>
+                        <span className="admin-dashboard-stock-count">
+                            {lowStock.length}
+                        </span>
                     </div>
 
-                </div>
+                    {lowStock.length === 0 ? (
+                        <p className="admin-dashboard-empty">
+                            No hay productos con stock bajo.
+                        </p>
+                    ) : (
+                        <div className="admin-dashboard-stock-list">
+                            {lowStock.slice(0, 8).map((product) => (
+                                <article
+                                    className="admin-dashboard-stock-item"
+                                    key={product.id}
+                                >
+                                    <div>
+                                        <strong>{product.nombre}</strong>
+                                        <span>
+                                            ID: {product.id}
+                                        </span>
+                                    </div>
 
-            </section>
-
-        </main>
+                                    <span className="admin-dashboard-stock-badge">
+                                        {product.stock} unidades
+                                    </span>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
+        </section>
     );
 }
 
