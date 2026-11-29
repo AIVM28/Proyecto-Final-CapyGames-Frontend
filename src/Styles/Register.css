@@ -1,0 +1,214 @@
+
+/* PÁGINA */
+
+.register-page {
+    width: 90%;
+    max-width: 1100px;
+    margin: 60px auto;
+}
+
+/* CONTENEDOR */
+
+.register-container {
+    display: flex;
+
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 14px;
+
+    overflow: hidden;
+}
+
+/* PRESENTACIÓN */
+
+.register-brand {
+    width: 35%;
+    background-color: #302744;
+    padding: 40px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.register-brand h2 {
+    color: #FFFFFF;
+    font-size: 30px;
+}
+
+.register-brand h2 span {
+    color: #A78BFA;
+}
+
+.register-brand > p {
+    color: #A78BFA;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.register-message {
+    margin-top: 100px;
+}
+
+.register-message h3 {
+    color: #FFFFFF;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.register-message p {
+    color: #C4C4D0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* FORMULARIO */
+
+.register-form-container {
+    width: 65%;
+    padding: 40px;
+}
+
+.register-heading {
+    margin-bottom: 25px;
+}
+
+.register-heading h1 {
+    color: #FFFFFF;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.register-heading p {
+    color: #B8B8C5;
+    font-size: 14px;
+}
+
+/* CAMPOS */
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.register-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.register-field.full-width {
+    grid-column: 1 / 3;
+}
+
+.register-field label {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.register-field input {
+    width: 100%;
+    padding: 12px;
+
+    background-color: #11111B;
+    border: 1px solid #302D40;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.register-field input:focus {
+    outline: none;
+    border-color: #8B5CF6;
+}
+
+.register-field input::placeholder {
+    color: #777786;
+}
+
+/* BOTÓN */
+
+.register-button {
+    padding: 14px;
+
+    background-color: #8B5CF6;
+    border: none;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.register-button:hover {
+    background-color: #7C3AED;
+}
+
+/* LOGIN */
+
+.register-login {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.register-login p {
+    color: #B8B8C5;
+    font-size: 13px;
+}
+
+.register-login a {
+    color: #A78BFA;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+
+    .register-container {
+        flex-direction: column;
+    }
+
+    .register-brand,
+    .register-form-container {
+        width: 100%;
+    }
+
+    .register-brand {
+        padding: 30px;
+    }
+
+    .register-message {
+        margin-top: 35px;
+    }
+
+    .register-form-container {
+        padding: 25px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .register-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .register-field.full-width {
+        grid-column: auto;
+    }
+
+}

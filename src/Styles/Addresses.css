@@ -1,0 +1,270 @@
+
+/* PÁGINA */
+
+.addresses-page {
+    width: 90%;
+    max-width: 1300px;
+    margin: 50px auto;
+}
+
+/* ENCABEZADO */
+
+.addresses-heading {
+    margin-bottom: 35px;
+}
+
+.addresses-heading > span {
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.addresses-heading h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    margin: 12px 0;
+}
+
+.addresses-heading h1 strong {
+    color: #A78BFA;
+}
+
+.addresses-heading p {
+    color: #B8B8C5;
+    font-size: 15px;
+}
+
+/* DISTRIBUCIÓN */
+
+.addresses-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 25px;
+    align-items: start;
+}
+
+/* TÍTULOS */
+
+.addresses-list h2,
+.address-form-container h2 {
+    color: #FFFFFF;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+/* TARJETAS DE DIRECCIONES */
+
+.address-card {
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 10px;
+
+    padding: 22px;
+    margin-bottom: 16px;
+}
+
+.address-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 17px;
+}
+
+.address-card-header h3 {
+    color: #FFFFFF;
+    font-size: 17px;
+}
+
+.address-default {
+    background-color: #302744;
+    color: #A78BFA;
+
+    padding: 6px 8px;
+    border-radius: 5px;
+
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.address-card > p {
+    color: #B8B8C5;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ACCIONES */
+
+.address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    border-top: 1px solid #393347;
+    margin-top: 18px;
+    padding-top: 15px;
+}
+
+.address-actions button {
+    background: none;
+    border: none;
+
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.address-actions button:hover {
+    color: #FFFFFF;
+}
+
+.address-actions .address-delete {
+    color: #F87171;
+}
+
+/* FORMULARIO */
+
+.address-form-container {
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 10px;
+
+    padding: 25px;
+}
+
+.address-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.address-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.address-field.full-width {
+    grid-column: 1 / 3;
+}
+
+.address-field label {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* INPUTS */
+
+.address-field input,
+.address-field textarea {
+    width: 100%;
+    padding: 12px;
+
+    background-color: #11111B;
+    border: 1px solid #302D40;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+}
+
+.address-field input::placeholder,
+.address-field textarea::placeholder {
+    color: #777786;
+}
+
+.address-field input:focus,
+.address-field textarea:focus {
+    outline: none;
+    border-color: #8B5CF6;
+}
+
+.address-field textarea {
+    resize: vertical;
+}
+
+/* CHECKBOX */
+
+.address-checkbox {
+    grid-column: 1 / 3;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.address-checkbox input {
+    accent-color: #8B5CF6;
+    width: 16px;
+    height: 16px;
+}
+
+.address-checkbox label {
+    color: #B8B8C5;
+    font-size: 12px;
+}
+
+/* BOTÓN */
+
+.address-save-button {
+    grid-column: 1 / 3;
+
+    padding: 14px;
+
+    background-color: #8B5CF6;
+    border: none;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.address-save-button:hover {
+    background-color: #7C3AED;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .addresses-layout {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .addresses-heading h1 {
+        font-size: 29px;
+    }
+
+    .address-form {
+        grid-template-columns: 1fr;
+    }
+
+    .address-field.full-width,
+    .address-checkbox,
+    .address-save-button {
+        grid-column: auto;
+    }
+
+    .address-form-container {
+        padding: 18px;
+    }
+
+    .address-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}

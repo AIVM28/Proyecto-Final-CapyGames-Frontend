@@ -1,0 +1,146 @@
+
+/* PÁGINA DEL CATÁLOGO */
+
+.catalog-page {
+    width: 90%;
+    max-width: 1400px;
+    margin: 50px auto;
+}
+
+/* ENCABEZADO */
+
+.catalog-heading {
+    margin-bottom: 35px;
+}
+
+.catalog-tag {
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.catalog-heading h1 {
+    color: #FFFFFF;
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.catalog-heading h1 span {
+    color: #A78BFA;
+}
+
+.catalog-heading p {
+    color: #B8B8C5;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* BUSCADOR */
+
+.catalog-controls {
+    margin-bottom: 40px;
+}
+
+.catalog-search {
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.catalog-search input {
+    width: 100%;
+    padding: 15px;
+
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 8px;
+
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.catalog-search input::placeholder {
+    color: #888896;
+}
+
+.catalog-search input:focus {
+    outline: none;
+    border-color: #8B5CF6;
+}
+
+/* FILTROS */
+
+.catalog-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.category-filter {
+    padding: 10px 18px;
+
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 7px;
+
+    color: #B8B8C5;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.category-filter.active {
+    background-color: #8B5CF6;
+    border-color: #8B5CF6;
+    color: #FFFFFF;
+}
+
+/* RESULTADOS */
+
+.catalog-results-heading {
+    margin-bottom: 25px;
+}
+
+.catalog-results-heading h2 {
+    color: #FFFFFF;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.catalog-results-heading p {
+    color: #A1A1AA;
+    font-size: 14px;
+}
+
+/* CUADRÍCULA DE PRODUCTOS */
+
+.catalog-results .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+    .catalog-results .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .catalog-heading h1 {
+        font-size: 28px;
+    }
+
+    .catalog-results .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .catalog-categories {
+        gap: 8px;
+    }
+
+}

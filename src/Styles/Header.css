@@ -1,0 +1,194 @@
+
+/* HEADER GENERAL */
+
+.header {
+    width: 100%;
+    background-color: #11111B;
+    border-bottom: 1px solid #292938;
+    padding: 18px 0;
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.header-container {
+    width: 90%;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+/* LOGO */
+
+.logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+
+.logo-capy {
+    color: #FFFFFF;
+}
+
+.logo-games {
+    color: #A78BFA;
+}
+
+/* NAVEGACIÓN */
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav-link {
+    color: #A1A1AA;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+    color: #FFFFFF;
+}
+
+.nav-link.active {
+    color: #A78BFA;
+}
+
+/* ACCIONES */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* BUSCADOR */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background-color: #20202D;
+    border: 1px solid #303040;
+    border-radius: 8px;
+
+    padding: 10px 14px;
+    width: 240px;
+}
+
+.search-icon {
+    color: #A78BFA;
+    font-size: 22px;
+}
+
+.search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.search-box input::placeholder {
+    color: #777786;
+}
+
+/* BOTONES */
+
+.header-button {
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+    font-size: 17px;
+    transition: background-color 0.2s ease;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.user-button {
+    color: #C4B5FD;
+    background-color: #272337;
+}
+
+.user-button:hover {
+    background-color: #39304F;
+}
+
+.cart-button {
+    color: #FFFFFF;
+    background-color: #8B5CF6;
+}
+
+.cart-button:hover {
+    background-color: #7C3AED;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+
+    .header-container {
+        flex-wrap: wrap;
+    }
+
+    .nav-menu {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .header-container {
+        width: 92%;
+        gap: 18px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .search-box {
+        width: 42px;
+        padding: 10px;
+        justify-content: center;
+    }
+
+    .search-box input {
+        display: none;
+    }
+
+    .nav-menu {
+        gap: 22px;
+    }
+
+    .nav-link {
+        font-size: 12px;
+    }
+}

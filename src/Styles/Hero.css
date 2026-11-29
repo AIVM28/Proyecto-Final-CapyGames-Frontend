@@ -1,0 +1,151 @@
+
+/* CONTENEDOR PRINCIPAL */
+
+.hero {
+    width: 90%;
+    max-width: 1400px;
+    min-height: 420px;
+
+    margin: 35px auto;
+    padding: 50px;
+
+    background-color: #1C1B29;
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 30px;
+}
+
+/* CONTENIDO */
+
+.hero-content {
+    width: 60%;
+}
+
+.hero-tag {
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero-content h1 {
+    color: #FFFFFF;
+    font-size: 43px;
+    margin: 20px 0;
+}
+
+.hero-content h1 span {
+    color: #A78BFA;
+}
+
+.hero-content p {
+    color: #C4C4D0;
+    font-size: 16px;
+    line-height: 1.6;
+
+    max-width: 480px;
+    margin-bottom: 25px;
+}
+
+/* BOTÓN */
+
+.hero-button {
+    display: inline-block;
+
+    padding: 13px 22px;
+
+    background-color: #8B5CF6;
+    color: #FFFFFF;
+
+    border-radius: 7px;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.hero-button:hover {
+    background-color: #7C3AED;
+}
+
+/* ELEMENTO VISUAL */
+
+.hero-visual {
+    width: 40%;
+    min-height: 280px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #302744;
+    border-radius: 12px;
+}
+
+.hero-card {
+    text-align: center;
+}
+
+.hero-card span {
+    color: #A78BFA;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 5px;
+}
+
+.hero-card h2 {
+    color: #FFFFFF;
+    font-size: 42px;
+    margin-top: 12px;
+}
+
+.hero-card h3 {
+    color: #A78BFA;
+    font-size: 25px;
+    margin-top: 5px;
+}
+
+.hero-card p {
+    color: #C4C4D0;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-top: 18px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+    .hero {
+        flex-direction: column;
+        padding: 30px;
+    }
+
+    .hero-content {
+        width: 100%;
+    }
+
+    .hero-visual {
+        width: 100%;
+    }
+
+    .hero-content h1 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .hero {
+        padding: 22px;
+    }
+
+    .hero-content h1 {
+        font-size: 27px;
+    }
+}
+
