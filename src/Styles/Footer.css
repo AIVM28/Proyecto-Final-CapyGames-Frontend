@@ -1,0 +1,110 @@
+
+/* FOOTER GENERAL */
+
+.footer {
+    width: 100%;
+    background-color: #171622;
+    margin-top: 70px;
+    padding: 50px 5% 20px;
+}
+
+/* CONTENEDOR */
+
+.footer-container {
+    max-width: 1400px;
+    margin: 0 auto;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+
+    padding-bottom: 40px;
+}
+
+/* MARCA */
+
+.footer-brand {
+    max-width: 320px;
+}
+
+.footer-brand h2 {
+    color: #FFFFFF;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.footer-brand h2 span {
+    color: #A78BFA;
+}
+
+.footer-brand p {
+    color: #B8B8C5;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* COLUMNAS */
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.footer-column h3 {
+    color: #FFFFFF;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.footer-column a {
+    color: #B8B8C5;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.footer-column a:hover {
+    color: #A78BFA;
+}
+
+/* COPYRIGHT */
+
+.footer-bottom {
+    max-width: 1400px;
+    margin: 0 auto;
+
+    padding-top: 20px;
+    border-top: 1px solid #302D40;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-bottom p {
+    color: #888896;
+    font-size: 12px;
+}
+
+.footer-bottom span {
+    color: #A78BFA;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+    .footer-container {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+}

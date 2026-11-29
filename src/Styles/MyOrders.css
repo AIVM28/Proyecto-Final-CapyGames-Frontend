@@ -1,0 +1,246 @@
+
+/* PÁGINA */
+
+.orders-page {
+    width: 90%;
+    max-width: 1200px;
+    margin: 50px auto;
+}
+
+/* ENCABEZADO */
+
+.orders-heading {
+    margin-bottom: 35px;
+}
+
+.orders-heading > span {
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.orders-heading h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    margin: 12px 0;
+}
+
+.orders-heading h1 strong {
+    color: #A78BFA;
+}
+
+.orders-heading p {
+    color: #B8B8C5;
+    font-size: 15px;
+}
+
+/* LISTADO */
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* TARJETA */
+
+.order-card {
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+/* ENCABEZADO DEL PEDIDO */
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid #393347;
+}
+
+.order-header h2 {
+    color: #FFFFFF;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.order-header p {
+    color: #A1A1AA;
+    font-size: 12px;
+}
+
+/* ESTADOS */
+
+.order-status {
+    padding: 7px 12px;
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.order-status.pendiente {
+    background-color: #3B3020;
+    color: #FBBF24;
+}
+
+.order-status.pagado {
+    background-color: #26364B;
+    color: #60A5FA;
+}
+
+.order-status.enviado {
+    background-color: #302744;
+    color: #A78BFA;
+}
+
+.order-status.entregado {
+    background-color: #1D3A2B;
+    color: #4ADE80;
+}
+
+.order-status.cancelado {
+    background-color: #3B252A;
+    color: #F87171;
+}
+
+/* INFORMACIÓN GENERAL */
+
+.order-information {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+
+    padding: 22px 0;
+}
+
+.order-information div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.order-information span {
+    color: #A1A1AA;
+    font-size: 12px;
+}
+
+.order-information strong {
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+/* DETALLES */
+
+.order-details {
+    padding: 20px;
+
+    background-color: #11111B;
+    border-radius: 8px;
+}
+
+.order-details h3 {
+    color: #FFFFFF;
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.order-product {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 12px 0;
+    border-top: 1px solid #302D40;
+}
+
+.order-product strong {
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.order-product p {
+    color: #A1A1AA;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.order-product > span {
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* ACCIONES */
+
+.order-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+.order-actions button {
+    padding: 11px 16px;
+
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.order-detail-button {
+    background-color: #302744;
+    border: 1px solid #8B5CF6;
+    color: #C4B5FD;
+}
+
+.order-cancel-button {
+    background-color: #30202C;
+    border: 1px solid #71343D;
+    color: #F87171;
+}
+
+.order-actions button:hover {
+    opacity: 0.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+    .orders-heading h1 {
+        font-size: 29px;
+    }
+
+    .order-card {
+        padding: 17px;
+    }
+
+    .order-information {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .order-header {
+        align-items: flex-start;
+    }
+
+    .order-actions {
+        flex-direction: column;
+    }
+
+    .order-actions button {
+        width: 100%;
+    }
+
+}

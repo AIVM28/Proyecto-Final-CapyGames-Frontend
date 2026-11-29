@@ -1,0 +1,107 @@
+
+/* SECCIÓN DE CATEGORÍAS */
+
+.categories-section {
+    width: 90%;
+    max-width: 1400px;
+
+    margin: 60px auto;
+}
+
+/* ENCABEZADO */
+
+.categories-heading {
+    margin-bottom: 30px;
+}
+
+.categories-tag {
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.categories-heading h2 {
+    color: #FFFFFF;
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.categories-heading h2 span {
+    color: #A78BFA;
+}
+
+.categories-heading p {
+    color: #B8B8C5;
+    font-size: 15px;
+}
+
+/* CONTENEDOR DE TARJETAS */
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .categories-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* SECCIÓN DE PRODUCTOS */
+
+.products-section {
+    width: 90%;
+    max-width: 1400px;
+    margin: 60px auto;
+}
+
+.products-heading {
+    margin-bottom: 30px;
+}
+
+.products-heading h2 {
+    color: #FFFFFF;
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.products-heading h2 span {
+    color: #A78BFA;
+}
+
+.products-heading p {
+    color: #B8B8C5;
+    font-size: 15px;
+}
+
+/* CUADRÍCULA */
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 950px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
