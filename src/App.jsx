@@ -1,56 +1,163 @@
-import { Routes, Route } from "react-router";
-import Login from "./pages/Login";
+
+import { Routes, Route, Outlet } from "react-router";
+
+// Componentes
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
+import AdminLayout from "./Components/AdminLayout";
+
+// Páginas públicas
 import Home from "./pages/Home";
 import Products from "./pages/Products";
-import NotFound from "./pages/NotFound";
+import ProductDetail from "./pages/ProductDetail";
+import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Cart from "./pages/Cart";
 import Addresses from "./pages/Addresses";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import Profile from "./pages/Profile";
-import ProductDetail from "./pages/ProductDetail";
+import NotFound from "./pages/NotFound";
 
+// Páginas administrativas
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminProducts from "./pages/AdminProducts";
+import AdminProductForm from "./pages/AdminProductForm";
+import AdminCategories from "./pages/AdminCategories";
+import AdminCategoryForm from "./pages/AdminCategoryForm";
 
-
-function App() {
+// Layout de la tienda pública
+function StoreLayout() {
     return (
         <>
             <Header />
+            <Outlet />
+            <Footer />
+        </>
+    );
+}
 
-            <Routes>
+function App() {
+    return (
+        <Routes>
+
+            {/* TIENDA PÚBLICA */}
+            <Route element={<StoreLayout />}>
+
                 <Route path="/" element={<Home />} />
 
-                <Route path="/productos" element={<Products />} />
+                <Route
+                    path="/productos"
+                    element={<Products />}
+                />
 
                 <Route
                     path="/productos/:id"
                     element={<ProductDetail />}
                 />
 
-                <Route path="*" element={<NotFound />} />
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
 
-                <Route path="/login" element={<Login />} />
+                <Route
+                    path="/registro"
+                    element={<Register />}
+                />
 
-                <Route path="/registro" element={<Register />} />
-                
-                <Route path="/carrito" element={<Cart />} />
+                <Route
+                    path="/carrito"
+                    element={<Cart />}
+                />
 
-                <Route path="/direcciones" element={<Addresses />} />
+                <Route
+                    path="/direcciones"
+                    element={<Addresses />}
+                />
 
-                <Route path="/checkout" element={<Checkout />} />
-                
-                <Route path="/pedidos" element={<MyOrders />} />
+                <Route
+                    path="/checkout"
+                    element={<Checkout />}
+                />
 
-                <Route path="/perfil" element={<Profile />} />
+                <Route
+                    path="/pedidos"
+                    element={<MyOrders />}
+                />
 
-            </Routes>
+                <Route
+                    path="/perfil"
+                    element={<Profile />}
+                />
 
-            <Footer />
-        </>
+                <Route
+                    path="*"
+                    element={<NotFound />}
+                />
+
+            </Route>
+
+            {/* PANEL ADMINISTRATIVO */}
+            <Route
+                path="/admin"
+                element={<AdminLayout />}
+            >
+
+                <Route
+                    index
+                    element={<AdminDashboard />}
+                />
+
+                {/* PRODUCTOS */}
+                <Route
+                    path="productos"
+                    element={<AdminProducts />}
+                />
+
+                <Route
+                    path="productos/nuevo"
+                    element={<AdminProductForm />}
+                />
+
+                <Route
+                    path="productos/:id/editar"
+                    element={<AdminProductForm />}
+                />
+
+                {/* CATEGORÍAS */}
+                <Route
+                    path="categorias"
+                    element={<AdminCategories />}
+                />
+
+                {/* PEDIDOS: PENDIENTE */}
+                <Route
+                    path="pedidos"
+                    element={
+                        <div className="admin-placeholder">
+                            <span>ADMINISTRACIÓN</span>
+                            <h1>Gestión de pedidos</h1>
+                            <p>Este módulo se desarrollará próximamente.</p>
+                        </div>
+                    }
+                />
+
+                <Route
+                    path="categorias/nueva"
+                    element={<AdminCategoryForm />}
+                />
+
+                <Route
+                    path="categorias/:id/editar"
+                    element={<AdminCategoryForm />}
+                />
+
+            </Route>
+
+        </Routes>
     );
 }
 
 export default App;
+

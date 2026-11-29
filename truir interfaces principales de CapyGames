@@ -1,0 +1,47 @@
+ package-lock.json               |  51 [32m++++++[m[31m-[m
+ package.json                    |   3 [32m+[m[31m-[m
+ src/App.jsx                     | 162 [32m++++++[m[31m--------------[m
+ src/Components/Carousel.jsx     |   0
+ src/Components/CategoryCard.jsx |  28 [32m++++[m
+ src/Components/Footer.jsx       |  63 [32m++++++++[m
+ src/Components/Header.jsx       |  72 [32m+++++++++[m
+ src/Components/Hero.jsx         |  53 [32m+++++++[m
+ src/Components/ProductCard.jsx  |  79 [32m++++++++++[m
+ src/Styles/Addresses.css        | 270 [32m+++++++++++++++++++++++++++++++++[m
+ src/{ => Styles}/App.css        |   0
+ src/Styles/Cart.css             | 263 [32m+++++++++++++++++++++++++++++++++[m
+ src/Styles/CategoryCard.css     |  43 [32m++++++[m
+ src/Styles/Checkout.css         | 320 [32m++++++++++++++++++++++++++++++++++++++++[m
+ src/Styles/Footer.css           | 110 [32m++++++++++++++[m
+ src/Styles/Header.css           | 194 [32m++++++++++++++++++++++++[m
+ src/Styles/Hero.css             | 151 [32m+++++++++++++++++++[m
+ src/Styles/Home.css             | 107 [32m++++++++++++++[m
+ src/Styles/Login.css            | 198 [32m+++++++++++++++++++++++++[m
+ src/Styles/MyOrders.css         | 246 [32m++++++++++++++++++++++++++++++[m
+ src/Styles/NotFound.css         |  37 [32m+++++[m
+ src/Styles/ProductCard.css      | 125 [32m++++++++++++++++[m
+ src/Styles/ProductDetail.css    | 149 [32m+++++++++++++++++++[m
+ src/Styles/Products.css         | 146 [32m++++++++++++++++++[m
+ src/Styles/Profile.css          | 241 [32m++++++++++++++++++++++++++++++[m
+ src/Styles/Register.css         | 214 [32m+++++++++++++++++++++++++++[m
+ src/Styles/global.css           |  11 [32m++[m
+ src/data/categorias.js          |  26 [32m++++[m
+ src/data/orders.js              |  72 [32m+++++++++[m
+ src/data/products.js            |  51 [32m+++++++[m
+ src/index.css                   | 111 [31m--------------[m
+ src/main.jsx                    |  23 [32m+[m[31m--[m
+ src/pages/Addresses.jsx         | 301 [32m+++++++++++++++++++++++++++++++++++++[m
+ src/pages/Cart.jsx              | 158 [32m++++++++++++++++++++[m
+ src/pages/Checkout.jsx          | 294 [32m++++++++++++++++++++++++++++++++++++[m
+ src/pages/Home.jsx              |  94 [32m++++++++++++[m
+ src/pages/Login.jsx             | 107 [32m++++++++++++++[m
+ src/pages/MyOrders.jsx          | 140 [32m++++++++++++++++++[m
+ src/pages/NotFound.jsx          |  24 [32m+++[m
+ src/pages/ProductDetail.jsx     | 103 [32m+++++++++++++[m
+ src/pages/Products.jsx          |  95 [32m++++++++++++[m
+ src/pages/Profile.jsx           | 163 [32m++++++++++++++++++++[m
+ src/pages/Register.jsx          | 153 [32m+++++++++++++++++++[m
+ src/services/api.js             |   0
+ src/services/authService.js     |   0
+ src/services/productService.js  |   0
+ 46 files changed, 5012 insertions(+), 239 deletions(-)
