@@ -550,3 +550,23 @@
         padding: 13px;
     }
 }
+
+.admin-category-enable {
+    padding: 9px 14px;
+    border: 1px solid #16A34A;
+    border-radius: 6px;
+    background: rgba(22, 163, 74, 0.12);
+    color: #86EFAC;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.admin-category-enable:hover {
+    background: rgba(22, 163, 74, 0.25);
+}
+
+.admin-category-enable:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

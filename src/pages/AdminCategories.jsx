@@ -10,13 +10,13 @@ function AdminCategories() {
     const [statusFilter, setStatusFilter] = useState("todas");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
+    const [processingId, setProcessingId] = useState(null);
     const loadCategories = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await categoryService.obtenerTodas();
+            const response = await categoryService.obtenerTodasAdmin();
 
             const data = Array.isArray(response)
                 ? response
@@ -70,12 +70,37 @@ function AdminCategories() {
         if (!confirmed) return;
 
         try {
+            setProcessingId(category.id);
+
             await categoryService.desactivar(category.id);
             await loadCategories();
         } catch (err) {
             window.alert(
                 err.message || "No se pudo desactivar la categoría."
             );
+        } finally {
+            setProcessingId(null);
+        }
+    };
+
+    const handleReactivate = async (category) => {
+        const confirmed = window.confirm(
+            `¿Deseas reactivar la categoría "${category.nombre}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setProcessingId(category.id);
+
+            await categoryService.reactivar(category);
+            await loadCategories();
+        } catch (err) {
+            window.alert(
+                err.message || "No se pudo reactivar la categoría."
+            );
+        } finally {
+            setProcessingId(null);
         }
     };
 
@@ -287,14 +312,25 @@ function AdminCategories() {
                                                         ✎ Editar
                                                     </Link>
 
-                                                    {active && (
+                                                        {active ? (
                                                         <button
                                                             className="admin-category-disable"
-                                                            onClick={() =>
-                                                                handleDeactivate(category)
-                                                            }
+                                                            onClick={() => handleDeactivate(category)}
+                                                            disabled={processingId === category.id}
                                                         >
-                                                            Desactivar
+                                                            {processingId === category.id
+                                                                ? "Procesando..."
+                                                                : "Desactivar"}
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            className="admin-category-enable"
+                                                            onClick={() => handleReactivate(category)}
+                                                            disabled={processingId === category.id}
+                                                        >
+                                                            {processingId === category.id
+                                                                ? "Procesando..."
+                                                                : "Reactivar"}
                                                         </button>
                                                     )}
                                                 </div>
