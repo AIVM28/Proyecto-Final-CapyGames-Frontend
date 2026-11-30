@@ -41,11 +41,10 @@ function Profile() {
 
     // Cargar los datos que proporciona AuthContext.
     useEffect(() => {
-
         if (user) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setFormulario(obtenerDatosUsuario(user));
         }
-
     }, [user]);
 
     const handleChange = (e) => {
