@@ -34,3 +34,6 @@ dist-ssr
 
 # Operating system
 Thumbs.db
+
+# Configuración local de Vercel
+.vercel/
