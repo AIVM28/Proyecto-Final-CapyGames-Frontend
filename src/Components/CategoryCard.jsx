@@ -1,9 +1,15 @@
 
+import { Link } from "react-router";
+
 import "../Styles/CategoryCard.css";
 
-function CategoryCard({ numero, nombre, descripcion }) {
+function CategoryCard({ id, numero, nombre, descripcion }) {
+
     return (
-        <div className="category-card">
+        <Link
+            to={`/productos?categoriaId=${id}`}
+            className="category-card"
+        >
 
             <span className="category-number">
                 {numero}
@@ -21,8 +27,9 @@ function CategoryCard({ numero, nombre, descripcion }) {
 
             </div>
 
-        </div>
+        </Link>
     );
 }
 
 export default CategoryCard;
+

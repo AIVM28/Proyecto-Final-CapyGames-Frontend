@@ -1,7 +1,7 @@
 
 import Hero from "../Components/Hero";
 import CategoryCard from "../Components/CategoryCard";
-import ProductCard from "../Components/ProductCard";
+import Carousel from "../Components/Carousel";
 
 import categories from "../data/categorias";
 import products from "../data/products";
@@ -9,13 +9,23 @@ import products from "../data/products";
 import "../Styles/Home.css";
 
 function Home() {
+
+    // PRODUCTOS ACTIVOS
+    const productosActivos = products.filter(
+        (product) => product.activo
+    );
+
     return (
+
         <main>
 
             <Hero />
 
             {/* SECCIÓN DE CATEGORÍAS */}
-            <section className="categories-section" id="categorias">
+            <section
+                className="categories-section"
+                id="categorias"
+            >
 
                 <div className="categories-heading">
 
@@ -37,20 +47,27 @@ function Home() {
                 <div className="categories-grid">
 
                     {categories.map((category, index) => (
+
                         <CategoryCard
                             key={category.id}
+                            id={category.id}
                             numero={`0${index + 1}`}
                             nombre={category.nombre}
                             descripcion={category.descripcion}
                         />
+
                     ))}
 
                 </div>
 
             </section>
 
-            {/* SECCIÓN DE PRODUCTOS */}
-            <section className="products-section" id="destacados">
+
+            {/* SECCIÓN DE PRODUCTOS DESTACADOS */}
+            <section
+                className="products-section"
+                id="destacados"
+            >
 
                 <div className="products-heading">
 
@@ -68,27 +85,17 @@ function Home() {
 
                 </div>
 
-                <div className="products-grid">
-
-                    
-                    {products
-                        .filter((product) => product.activo)
-                        .map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                producto={product}
-                            />
-                        ))}
-
-
-                </div>
+                <Carousel productos={productosActivos} />
 
             </section>
 
         </main>
+
     );
+
 }
 
 export default Home;
+
 
 
