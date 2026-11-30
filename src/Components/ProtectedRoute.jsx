@@ -1,8 +1,7 @@
-
 import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
-function ProtectedRoute({ children, role }) {
+function ProtectedRoute({ children, role, customerOnly = false }) {
 
     const {
         isAuthenticated,
@@ -35,6 +34,11 @@ function ProtectedRoute({ children, role }) {
     // Las rutas administrativas requieren rol de administrador.
     if (role === "Administrador" && !isAdmin) {
         return <Navigate to="/" replace />;
+    }
+
+    // Las rutas de compra son exclusivas para clientes.
+    if (customerOnly && isAdmin) {
+        return <Navigate to="/admin" replace />;
     }
 
     return children;

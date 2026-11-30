@@ -24,7 +24,8 @@ function Profile() {
         user,
         updateUser,
         loadingSession,
-        isAuthenticated
+        isAuthenticated,
+        isAdmin
     } = useAuth();
 
     const { showToast } = useToast();
@@ -234,17 +235,19 @@ function Profile() {
 
                     <p>{usuario.email}</p>
 
-                    <div className="profile-links">
+                    {!isAdmin && (
+                        <div className="profile-links">
 
-                        <Link to="/direcciones">
-                            Mis direcciones
-                        </Link>
+                            <Link to="/direcciones">
+                                Mis direcciones
+                            </Link>
 
-                        <Link to="/pedidos">
-                            Mis pedidos
-                        </Link>
+                            <Link to="/pedidos">
+                                Mis pedidos
+                            </Link>
 
-                    </div>
+                        </div>
+                    )}
 
                 </aside>
 

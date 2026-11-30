@@ -58,7 +58,7 @@ function App() {
                 <Route
                     path="/carrito"
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute customerOnly>
                             <Cart />
                         </ProtectedRoute>
                     }
@@ -67,7 +67,7 @@ function App() {
                 <Route
                     path="/direcciones"
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute customerOnly>
                             <Addresses />
                         </ProtectedRoute>
                     }
@@ -76,7 +76,7 @@ function App() {
                 <Route
                     path="/checkout"
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute customerOnly>
                             <Checkout />
                         </ProtectedRoute>
                     }
@@ -85,7 +85,7 @@ function App() {
                 <Route
                     path="/pedidos"
                     element={
-                        <ProtectedRoute>
+                        <ProtectedRoute customerOnly>
                             <MyOrders />
                         </ProtectedRoute>
                     }

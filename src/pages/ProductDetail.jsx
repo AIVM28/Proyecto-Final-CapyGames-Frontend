@@ -216,18 +216,20 @@ function ProductDetail() {
                         </strong>
                     </div>
 
-                    <button
-                        type="button"
-                        className="detail-add-button"
-                        onClick={handleAgregarAlCarrito}
-                        disabled={!productoDisponible || updating || loadingSession}
-                    >
-                        {!productoDisponible
-                            ? "AGOTADO"
-                            : updating
-                                ? "AGREGANDO..."
-                                : "AGREGAR AL CARRITO"}
-                    </button>
+                    {!isAdmin && (
+                        <button
+                            type="button"
+                            className="detail-add-button"
+                            onClick={handleAgregarAlCarrito}
+                            disabled={!productoDisponible || updating || loadingSession}
+                        >
+                            {!productoDisponible
+                                ? "AGOTADO"
+                                : updating
+                                    ? "AGREGANDO..."
+                                    : "AGREGAR AL CARRITO"}
+                        </button>
+                    )}
 
                     {!productoDisponible && (
                         <p className="detail-unavailable-message">
