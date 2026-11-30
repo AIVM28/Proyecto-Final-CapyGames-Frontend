@@ -30,9 +30,7 @@ function formatDate(value) {
 }
 
 function formatFolio(folio) {
-    if (folio === null || folio === undefined) {
-        return "Sin folio";
-    }
+    if (folio == null) return "Sin folio";
 
     const value = String(folio);
 
@@ -76,7 +74,21 @@ function MyOrders() {
 
     const [cancellingId, setCancellingId] = useState(null);
 
-    // Consultar el historial de pedidos.
+    const getOrderId = (order) =>
+        getValue(order, "id", "Id");
+
+    const getFolio = (order) =>
+        getValue(order, "folio", "Folio") ?? getOrderId(order);
+
+    const getStatus = (order) =>
+        getValue(order, "estado", "Estado", "Pendiente");
+
+    const getDetails = (order) => {
+        const details = getValue(order, "detalles", "Detalles", []);
+        return Array.isArray(details) ? details : [];
+    };
+
+    // Consultar historial de pedidos.
     const loadOrders = useCallback(async () => {
         try {
             setLoading(true);
@@ -113,19 +125,7 @@ function MyOrders() {
         loadOrders();
     }, [loadOrders]);
 
-    const getOrderId = (order) =>
-        getValue(order, "id", "Id");
-
-    const getFolio = (order) =>
-        getValue(order, "folio", "Folio") ?? getOrderId(order);
-
-    const getStatus = (order) =>
-        getValue(order, "estado", "Estado", "Pendiente");
-
-    const getDetails = (order) =>
-        getValue(order, "detalles", "Detalles", []) || [];
-
-    // Consultar el detalle individual de un pedido.
+    // Consultar detalle individual.
     const handleViewDetails = async (order) => {
         const id = getOrderId(order);
 
@@ -136,7 +136,6 @@ function MyOrders() {
             return;
         }
 
-        // Reutilizar el detalle si ya fue consultado.
         if (orderDetails[id]) {
             setExpandedOrderId(id);
             return;
@@ -170,7 +169,7 @@ function MyOrders() {
         }
     };
 
-    // Cancelar un pedido pendiente.
+    // Cancelar únicamente pedidos pendientes.
     const handleCancelOrder = async (order) => {
         const id = getOrderId(order);
 
@@ -197,13 +196,14 @@ function MyOrders() {
                 "success"
             );
 
-            // Actualizar el historial desde la API.
+            // Eliminar el detalle almacenado para evitar mostrar información antigua.
             setOrderDetails((previous) => {
                 const updated = { ...previous };
                 delete updated[id];
                 return updated;
             });
 
+            // Recargar el historial desde la API.
             await loadOrders();
 
         } catch (err) {
@@ -252,14 +252,11 @@ function MyOrders() {
             </div>
 
             {/* CARGA */}
-            {loading && (
+            {loading ? (
                 <p className="orders-message">
                     Consultando tus pedidos...
                 </p>
-            )}
-
-            {/* ERROR */}
-            {!loading && error && (
+            ) : error ? (
                 <div className="orders-message orders-error">
                     <p>{error}</p>
 
@@ -270,10 +267,7 @@ function MyOrders() {
                         REINTENTAR
                     </button>
                 </div>
-            )}
-
-            {/* SIN PEDIDOS */}
-            {!loading && !error && orders.length === 0 && (
+            ) : orders.length === 0 ? (
                 <div className="orders-empty">
                     <h2>Aún no tienes pedidos</h2>
 
@@ -281,10 +275,7 @@ function MyOrders() {
                         Cuando realices una compra, aparecerá aquí.
                     </p>
                 </div>
-            )}
-
-            {/* LISTADO DE PEDIDOS */}
-            {!loading && !error && orders.length > 0 && (
+            ) : (
                 <section className="orders-list">
 
                     {orders.map((order) => {
@@ -304,12 +295,6 @@ function MyOrders() {
                             ? getDetails(detail)
                             : detalles;
 
-                        const isCancelling =
-                            String(cancellingId) === String(id);
-
-                        const isLoadingDetail =
-                            String(detailLoadingId) === String(id);
-
                         const totalProducts = detalles.reduce(
                             (total, item) =>
                                 total +
@@ -318,6 +303,12 @@ function MyOrders() {
                                 ),
                             0
                         );
+
+                        const isCancelling =
+                            String(cancellingId) === String(id);
+
+                        const isLoadingDetail =
+                            String(detailLoadingId) === String(id);
 
                         return (
                             <article
@@ -335,11 +326,7 @@ function MyOrders() {
                                         <p>
                                             Fecha:{" "}
                                             {formatDate(
-                                                getValue(
-                                                    order,
-                                                    "fecha",
-                                                    "Fecha"
-                                                )
+                                                getValue(order, "fecha", "Fecha")
                                             )}
                                         </p>
                                     </div>
@@ -353,7 +340,6 @@ function MyOrders() {
 
                                 {/* INFORMACIÓN GENERAL */}
                                 <div className="order-information">
-
                                     <div>
                                         <span>Método de pago</span>
 
@@ -389,13 +375,11 @@ function MyOrders() {
                                             )}
                                         </strong>
                                     </div>
-
                                 </div>
 
-                                {/* DETALLE DEL PEDIDO */}
+                                {/* DETALLE */}
                                 {isExpanded && (
                                     <div className="order-details">
-
                                         <h3>Productos del pedido</h3>
 
                                         {isLoadingDetail ? (
@@ -524,13 +508,11 @@ function MyOrders() {
                                                 No hay detalles disponibles.
                                             </p>
                                         )}
-
                                     </div>
                                 )}
 
                                 {/* ACCIONES */}
                                 <div className="order-actions">
-
                                     <button
                                         type="button"
                                         className="order-detail-button"
@@ -556,8 +538,7 @@ function MyOrders() {
                                                 handleCancelOrder(order)
                                             }
                                             disabled={
-                                                isCancelling ||
-                                                isLoadingDetail
+                                                isCancelling || isLoadingDetail
                                             }
                                         >
                                             {isCancelling
@@ -565,7 +546,6 @@ function MyOrders() {
                                                 : "CANCELAR PEDIDO"}
                                         </button>
                                     )}
-
                                 </div>
 
                             </article>
