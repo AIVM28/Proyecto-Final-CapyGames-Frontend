@@ -1,20 +1,30 @@
+
 import { apiRequest } from "./api";
 
 const categoryService = {
-    // Consultar categorías activas.
+    // Consultar categorías activas para el catálogo público.
     obtenerTodas() {
         return apiRequest("/api/Categorias", {
             auth: false,
         });
     },
 
-    // Obtener una categoría por ID.
-    // El backend todavía no tiene un endpoint GET por ID.
-    // Por eso buscamos dentro de las categorías disponibles.
+    // Consultar todas las categorías para administración.
+    // Requiere el endpoint administrativo de la API.
+    obtenerTodasAdmin() {
+        return apiRequest("/api/admin/categorias");
+    },
+
+    // Obtener una categoría por ID, incluyendo inactivas.
     async obtenerPorId(id) {
-        const categorias = await apiRequest("/api/Categorias", {
-            auth: false,
-        });
+        const response = await this.obtenerTodasAdmin();
+
+        const categorias = Array.isArray(response)
+            ? response
+            : response?.data ??
+              response?.categorias ??
+              response?.items ??
+              [];
 
         if (!Array.isArray(categorias)) {
             throw new Error("Formato de categorías inválido.");
@@ -47,6 +57,18 @@ const categoryService = {
     desactivar(id) {
         return apiRequest(`/api/Categorias/${id}`, {
             method: "DELETE",
+        });
+    },
+
+    // Reactivar categoría.
+    reactivar(categoria) {
+        return apiRequest(`/api/Categorias/${categoria.id}`, {
+            method: "PUT",
+            body: {
+                nombre: categoria.nombre,
+                descripcion: categoria.descripcion,
+                activa: true,
+            },
         });
     },
 };
