@@ -156,14 +156,16 @@ function Header() {
 
                     )}
 
-                    {/* CARRITO */}
-                    <Link
-                        to="/carrito"
-                        className="header-button cart-button"
-                        title="Carrito"
-                    >
-                        🛒
-                    </Link>
+                    {/* CARRITO: solamente para clientes y visitantes */}
+                    {!isAdmin && (
+                        <Link
+                            to="/carrito"
+                            className="header-button cart-button"
+                            title="Carrito"
+                        >
+                            🛒
+                        </Link>
+                    )}
 
                 </div>
 
