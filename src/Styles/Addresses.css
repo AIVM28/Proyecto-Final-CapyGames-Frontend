@@ -268,3 +268,29 @@
     }
 
 }
+
+.addresses-message {
+    color: #B8B8C5;
+    font-size: 14px;
+    padding: 16px 0;
+}
+
+.addresses-error {
+    color: #F87171;
+}
+
+
+/* MENSAJES DE ESTADO */
+.addresses-message {
+    color: #B8B8C5;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+.addresses-error { color: #F87171; }
+.addresses-success { color: #86EFAC; }
+.address-save-button:disabled { opacity: .65; cursor: wait; }
+
+.address-actions button:disabled { opacity: .6; cursor: wait; }
+.address-cancel-button { grid-column: 1 / 3; padding: 12px; background: transparent; border: 1px solid #504665; border-radius: 7px; color: #B8B8C5; cursor: pointer; }
+.address-cancel-button:hover { border-color: #A78BFA; color: #FFFFFF; }
