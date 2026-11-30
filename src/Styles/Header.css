@@ -228,3 +228,283 @@
 .search-submit:hover {
     color: #FFFFFF;
 }
+
+
+/* =================================
+   HEADER - CAPYGAMES
+================================= */
+
+.header {
+    width: 100%;
+    min-height: 84px;
+    background: #11111B;
+    border-bottom: 1px solid #282638;
+    position: relative;
+    z-index: 100;
+}
+
+.header-container {
+    width: 100%;
+    max-width: 1720px;
+    min-height: 84px;
+    margin: 0 auto;
+    padding: 0 38px;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 36px;
+}
+
+/* LOGOTIPO */
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.logo-capy {
+    color: #FFFFFF;
+}
+
+.logo-games {
+    color: #A78BFA;
+}
+
+/* NAVEGACIÓN */
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+}
+
+.nav-link {
+    position: relative;
+    color: #AAA7BB;
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #A78BFA;
+}
+
+/* SUBRAYADO SUTIL */
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: -9px;
+    left: 0;
+
+    width: 0;
+    height: 2px;
+
+    background: #8B5CF6;
+    border-radius: 2px;
+
+    transition: width 0.2s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+/* ACCIONES */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* BUSCADOR */
+
+.search-box {
+    width: 270px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 14px;
+
+    background: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 11px;
+
+    transition: border-color 0.2s ease,
+                background 0.2s ease;
+}
+
+.search-box:focus-within {
+    border-color: #8B5CF6;
+    background: #211F30;
+}
+
+.search-icon {
+    color: #A78BFA;
+    font-size: 21px;
+}
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.search-box input::placeholder {
+    color: #858197;
+}
+
+.search-submit {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+/* BOTONES DE ACCIÓN */
+
+.header-button {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 11px;
+
+    color: #A78BFA;
+    text-decoration: none;
+    font-size: 19px;
+
+    transition: background 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.header-button:hover {
+    background: #302744;
+    border-color: #8B5CF6;
+    transform: translateY(-2px);
+}
+
+/* CARRITO DESTACADO */
+
+.cart-button {
+    background: #8B5CF6;
+    border-color: #8B5CF6;
+    color: #FFFFFF;
+}
+
+.cart-button:hover {
+    background: #7C3AED;
+    border-color: #7C3AED;
+}
+
+/* USUARIO */
+
+.header-user-name {
+    color: #D5D2E0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .header-container {
+        padding: 0 24px;
+        gap: 22px;
+    }
+
+    .search-box {
+        width: 220px;
+    }
+
+    .nav-menu {
+        gap: 22px;
+    }
+}
+
+@media (max-width: 800px) {
+    .header-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 15px 20px;
+        gap: 16px;
+    }
+
+    .header {
+        min-height: auto;
+    }
+
+    .nav-menu {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        padding: 8px 0 4px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .search-box {
+        width: min(230px, 40vw);
+    }
+
+    .header-user-name {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 23px;
+    }
+
+    .search-box {
+        width: 100%;
+        order: 3;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+    }
+
+    .header-container {
+        gap: 12px;
+    }
+}
+

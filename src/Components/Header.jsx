@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -13,15 +14,12 @@ import "../Styles/Header.css";
 
 function Header() {
 
-    // AUTENTICACIÓN
     const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
-    // NAVEGACIÓN Y BÚSQUEDA
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const [busqueda, setBusqueda] = useState("");
 
-    // NOMBRE DEL USUARIO
     const nombre =
         user?.nombre ||
         user?.Nombre ||
@@ -29,20 +27,17 @@ function Header() {
         user?.Name ||
         "Usuario";
 
-    // SINCRONIZAR BUSCADOR CON LA URL
     useEffect(() => {
-    // Sincroniza el buscador con el parámetro de búsqueda de la URL.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+        // Sincroniza el buscador con el parámetro de búsqueda de la URL.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setBusqueda(searchParams.get("buscar") || "");
     }, [searchParams]);
 
-    // CERRAR SESIÓN
     function handleLogout() {
         logout();
         navigate("/");
     }
 
-    // BUSCAR VIDEOJUEGOS
     function handleSearch(e) {
         e.preventDefault();
 
@@ -56,7 +51,6 @@ function Header() {
     }
 
     return (
-
         <header className="header">
 
             <div className="header-container">
@@ -89,10 +83,6 @@ function Header() {
                         Catálogo
                     </NavLink>
 
-                    <Link to="/#ofertas" className="nav-link">
-                        Ofertas
-                    </Link>
-
                     {isAdmin && (
                         <Link to="/admin" className="nav-link">
                             Administración
@@ -113,19 +103,17 @@ function Header() {
                         <button
                             type="submit"
                             className="search-icon search-submit"
-                            aria-label="Buscar videojuegos"
+                            aria-label="Buscar productos"
                         >
                             ⌕
                         </button>
 
                         <input
                             type="text"
-                            placeholder="Buscar videojuegos..."
+                            placeholder="Buscar productos..."
                             value={busqueda}
-                            onChange={(e) =>
-                                setBusqueda(e.target.value)
-                            }
-                            aria-label="Buscar videojuegos"
+                            onChange={(e) => setBusqueda(e.target.value)}
+                            aria-label="Buscar productos"
                         />
 
                     </form>
@@ -182,9 +170,9 @@ function Header() {
             </div>
 
         </header>
-
     );
 }
 
 export default Header;
+
 

@@ -214,7 +214,7 @@ function Products() {
             <section className="catalog-heading">
 
                 <span className="catalog-tag">
-                    GAME COLLECTION
+                    GAMING STORE
                 </span>
 
                 <h1>
@@ -222,8 +222,8 @@ function Products() {
                 </h1>
 
                 <p>
-                    Encuentra tu próximo videojuego favorito.
-                    Explora diferentes géneros y aventuras.
+                   Encuentra todo lo que necesitas para tu experiencia gaming.
+                    Explora videojuegos, consolas, periféricos y accesorios.
                 </p>
 
             </section>
@@ -237,7 +237,7 @@ function Products() {
 
                     <input
                         type="text"
-                        placeholder="Buscar videojuegos..."
+                        placeholder="Buscar productos..."
                         value={busqueda}
                         onChange={(e) => actualizarBusqueda(e.target.value)}
                     />
@@ -340,7 +340,7 @@ function Products() {
 
                     <h2>
                         {categoriaSeleccionada === "todas"
-                            ? "Todos los videojuegos"
+                            ? "Todos los productos"
                             : nombreCategoria || "Categoría seleccionada"
                         }
                     </h2>
@@ -361,7 +361,7 @@ function Products() {
                 {cargandoProductos ? (
 
                     <div className="catalog-empty">
-                        <h3>Cargando videojuegos...</h3>
+                        <h3>Cargando productos...</h3>
                         <p>Estamos consultando nuestro catálogo.</p>
                     </div>
 
@@ -370,7 +370,7 @@ function Products() {
                     /* ESTADO DE ERROR */
                     <div className="catalog-empty">
 
-                        <h3>No pudimos cargar los videojuegos</h3>
+                        <h3>No pudimos cargar los productos</h3>
 
                         <p>{errorProductos}</p>
 
@@ -404,7 +404,7 @@ function Products() {
                     /* CATÁLOGO VACÍO */
                     <div className="catalog-empty">
 
-                        <h3>No encontramos videojuegos</h3>
+                        <h3>No encontramos productos</h3>
 
                         <p>
                             Prueba con otro nombre o selecciona

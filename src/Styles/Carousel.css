@@ -10,6 +10,7 @@
 
 .carousel-track {
     display: flex;
+    align-items: stretch;
     gap: 20px;
 
     overflow-x: auto;
@@ -27,6 +28,7 @@
 /* TARJETAS */
 
 .carousel-item {
+    display: flex;
     flex: 0 0 calc((100% - 40px) / 3);
     min-width: 0;
 
@@ -84,15 +86,12 @@
 /* RESPONSIVE */
 
 @media (max-width: 950px) {
-
     .carousel-item {
         flex: 0 0 calc((100% - 20px) / 2);
     }
-
 }
 
 @media (max-width: 550px) {
-
     .carousel-item {
         flex: 0 0 100%;
     }
@@ -109,5 +108,5 @@
     .carousel-arrow-right {
         right: 5px;
     }
-
 }
+
