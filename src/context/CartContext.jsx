@@ -145,7 +145,9 @@ export function CartProvider({ children }) {
         }
     }, [obtenerCarrito]);
 
-    // Cargar el carrito cuando existe una sesión de cliente.
+   // Cargar el carrito cuando existe una sesión de cliente.
+
+    /* eslint-disable react-hooks/set-state-in-effect -- Sincroniza el carrito cuando cambia la sesión del usuario. */
     useEffect(() => {
         if (loadingSession) return;
 
@@ -164,7 +166,7 @@ export function CartProvider({ children }) {
         loadingSession,
         obtenerCarrito
     ]);
-
+/* eslint-enable react-hooks/set-state-in-effect */
     const itemCount = useMemo(() => {
         return (carrito?.items || []).reduce(
             (total, item) => total + Number(item.cantidad || 0),
@@ -195,13 +197,14 @@ export function CartProvider({ children }) {
     );
 }
 
-export function useCart() {
-    const context = useContext(CartContext);
+    // eslint-disable-next-line react-refresh/only-export-components
+    export function useCart() {
+        const context = useContext(CartContext);
 
-    if (!context) {
-        throw new Error("useCart debe utilizarse dentro de CartProvider.");
+        if (!context) {
+            throw new Error("useCart debe utilizarse dentro de CartProvider.");
+        }
+
+        return context;
     }
-
-    return context;
-}
 

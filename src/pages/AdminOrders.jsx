@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import adminService from "../services/adminService";
 import "../Styles/AdminOrders.css";
@@ -9,7 +10,7 @@ function AdminOrders() {
     const [error, setError] = useState("");
     const [updatingId, setUpdatingId] = useState(null);
 
-    // Carga los pedidos desde la API
+    // Carga los pedidos desde la API.
     const loadOrders = async () => {
         try {
             setLoading(true);
@@ -26,31 +27,30 @@ function AdminOrders() {
 
             setOrders(Array.isArray(data) ? data : []);
         } catch (err) {
-            setError(err.message || "No se pudieron cargar los pedidos.");
+            setError(
+                err.message || "No se pudieron cargar los pedidos."
+            );
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-    // Carga los pedidos al entrar a la sección administrativa.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+        // Carga los pedidos al entrar a la sección administrativa.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         loadOrders();
     }, []);
 
     const getId = (order) => order.id ?? order.pedidoId;
 
-    const getCustomer = (order) =>
-        order.clienteNombre ??
-        order.nombreCliente ??
-        order.cliente?.nombre ??
-        order.usuario?.nombre ??
-        "Cliente";
+    // Obtiene el método de pago proporcionado por la API.
+    const getPaymentMethod = (order) =>
+        order.metodoPago ?? "No especificado";
 
     const getTotal = (order) =>
         order.total ?? order.totalPedido ?? order.monto ?? 0;
 
-    // Normaliza los estados devueltos por la API
+    // Normaliza los estados devueltos por la API.
     const normalizeStatus = (value) => {
         const status = String(value ?? "pendiente")
             .trim()
@@ -59,6 +59,7 @@ function AdminOrders() {
         const aliases = {
             pending: "pendiente",
             paid: "pagado",
+            sent: "enviado",
             shipped: "enviado",
             delivered: "entregado",
             cancelled: "cancelado",
@@ -98,13 +99,13 @@ function AdminOrders() {
             currency: "MXN",
         }).format(Number(amount) || 0);
 
-    // Filtra los pedidos por estado
+    // Filtra los pedidos por estado.
     const filteredOrders = orders.filter((order) => {
         if (filter === "todos") return true;
         return getStatus(order) === filter;
     });
 
-    // Etiquetas visibles de los estados
+    // Etiquetas visibles de los estados.
     const getStatusLabel = (status) => {
         const labels = {
             pendiente: "Pendiente",
@@ -114,10 +115,12 @@ function AdminOrders() {
             cancelado: "Cancelado",
         };
 
-        return labels[normalizeStatus(status)] || status;
+        const normalized = normalizeStatus(status);
+
+        return labels[normalized] || status;
     };
 
-    // Estados en el formato que espera la API
+    // Estados en el formato que espera la API.
     const apiStatusValues = {
         pendiente: "Pendiente",
         pagado: "Pagado",
@@ -126,7 +129,7 @@ function AdminOrders() {
         cancelado: "Cancelado",
     };
 
-    // Transiciones permitidas por el backend
+    // Transiciones permitidas por el backend.
     const allowedTransitions = {
         pendiente: ["pagado", "cancelado"],
         pagado: ["enviado", "cancelado"],
@@ -135,7 +138,7 @@ function AdminOrders() {
         cancelado: [],
     };
 
-    // Actualiza el estado de un pedido
+    // Actualiza el estado de un pedido.
     const handleStatusChange = async (order, selectedStatus) => {
         const id = getId(order);
         const normalizedStatus = normalizeStatus(selectedStatus);
@@ -149,12 +152,12 @@ function AdminOrders() {
             return;
         }
 
-        // Evita enviar una actualización innecesaria
+        // Evita enviar una actualización innecesaria.
         if (normalizedStatus === previousStatus) {
             return;
         }
 
-        // Validar transición permitida por el backend
+        // Validar transición permitida por el backend.
         const allowed = allowedTransitions[previousStatus] || [];
 
         if (!allowed.includes(normalizedStatus)) {
@@ -169,10 +172,10 @@ function AdminOrders() {
         try {
             setUpdatingId(id);
 
-            // Enviar estado con el formato esperado por la API
+            // Enviar estado con el formato esperado por la API.
             await adminService.actualizarEstadoPedido(id, apiStatus);
 
-            // Sincroniza los datos después de actualizar
+            // Sincroniza los datos después de actualizar.
             await loadOrders();
         } catch (err) {
             alert(
@@ -299,7 +302,7 @@ function AdminOrders() {
                             <thead>
                                 <tr>
                                     <th>Pedido</th>
-                                    <th>Cliente</th>
+                                    <th>Método de pago</th>
                                     <th>Fecha</th>
                                     <th>Total</th>
                                     <th>Estado</th>
@@ -319,7 +322,7 @@ function AdminOrders() {
                                             <td>#{id}</td>
 
                                             <td>
-                                                {getCustomer(order)}
+                                                {getPaymentMethod(order)}
                                             </td>
 
                                             <td>
@@ -336,9 +339,7 @@ function AdminOrders() {
                                                 <span
                                                     className={`admin-order-status ${status}`}
                                                 >
-                                                    {getStatusLabel(
-                                                        status
-                                                    )}
+                                                    {getStatusLabel(status)}
                                                 </span>
                                             </td>
 
@@ -348,8 +349,7 @@ function AdminOrders() {
                                                     disabled={
                                                         updatingId === id ||
                                                         loading ||
-                                                        nextStatuses.length ===
-                                                            0
+                                                        nextStatuses.length === 0
                                                     }
                                                     onChange={(event) =>
                                                         handleStatusChange(
@@ -359,9 +359,7 @@ function AdminOrders() {
                                                     }
                                                 >
                                                     <option value={status}>
-                                                        {getStatusLabel(
-                                                            status
-                                                        )}
+                                                        {getStatusLabel(status)}
                                                     </option>
 
                                                     {nextStatuses.map(

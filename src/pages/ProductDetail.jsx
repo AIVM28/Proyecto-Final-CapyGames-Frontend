@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import productService from "../services/productService";
-import categoriaService from "../services/categoriaService";
+import categoryService from "../services/categoryService";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -40,7 +40,7 @@ function ProductDetail() {
             const [resultadoProducto, resultadoCategorias] =
                 await Promise.allSettled([
                     productService.obtenerPorId(id),
-                    categoriaService.obtenerTodas()
+                    categoryService.obtenerTodas()
                 ]);
 
             if (!vigente) return;
