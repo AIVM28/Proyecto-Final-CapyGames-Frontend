@@ -6,23 +6,22 @@ function Hero() {
     return (
         <section className="hero" id="inicio">
 
-            {/* CONTENIDO PRINCIPAL */}
             <div className="hero-content">
 
                 <span className="hero-tag">
-                    GAMING EXPERIENCE
+                    YOUR GAMING STORE
                 </span>
 
                 <h1>
-                    TU PRÓXIMA AVENTURA
+                    TU MUNDO GAMING
                     <br />
                     <span>COMIENZA AQUÍ.</span>
                 </h1>
 
                 <p>
-                    Descubre nuevos mundos, vive grandes
-                    historias y encuentra tus próximos
-                    videojuegos favoritos.
+                    Descubre videojuegos, consolas, periféricos
+                    y accesorios. Equipa tu espacio y lleva
+                    tu experiencia gaming al siguiente nivel.
                 </p>
 
                 <Link to="/productos" className="hero-button">
@@ -31,7 +30,6 @@ function Hero() {
 
             </div>
 
-            {/* ELEMENTO VISUAL */}
             <div className="hero-visual">
 
                 <div className="hero-card">
@@ -48,6 +46,7 @@ function Hero() {
 }
 
 export default Hero;
+
 
 
 

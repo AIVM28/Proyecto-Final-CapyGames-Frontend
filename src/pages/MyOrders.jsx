@@ -1,5 +1,4 @@
 
-import orders from "../data/orders";
 import "../Styles/MyOrders.css";
 
 function MyOrders() {

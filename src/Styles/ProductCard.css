@@ -1,17 +1,38 @@
 
 /* TARJETA */
 
+.product-card-link {
+    display: flex;
+    width: 100%;
+    height: 100%;
+
+    color: inherit;
+    text-decoration: none;
+}
+
 .product-card {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-height: 430px;
+    height: 100%;
+
     background-color: #1C1B29;
     border: 1px solid #302D40;
     border-radius: 12px;
     overflow: hidden;
+
+    transition: border-color 0.2s ease,
+                transform 0.2s ease;
 }
 
 /* PORTADA */
 
 .product-cover {
+    flex: 0 0 210px;
     height: 210px;
+
     background-color: #302744;
 
     display: flex;
@@ -23,15 +44,19 @@
     overflow: hidden;
 }
 
-/* IMAGEN DEL PRODUCTO */
+/* IMAGEN */
 
 .product-image {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+
+    object-fit: contain;
+    padding: 12px;
+
+    display: block;
 }
 
-/* TEXTO DE PORTADA PROVISIONAL */
+/* TEXTO PROVISIONAL */
 
 .product-cover h3 {
     color: #FFFFFF;
@@ -66,13 +91,28 @@
 /* INFORMACIÓN */
 
 .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
     padding: 18px;
 }
 
 .product-info h3 {
     color: #FFFFFF;
     font-size: 17px;
-    margin: 10px 0;
+    line-height: 1.4;
+
+    margin: 0 0 10px;
+
+    min-height: 47px;
+    max-height: 47px;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    overflow: hidden;
 }
 
 /* DESCRIPCIÓN */
@@ -81,7 +121,17 @@
     color: #B8B8C5;
     font-size: 13px;
     line-height: 1.5;
-    margin-bottom: 16px;
+
+    margin: 0 0 16px;
+
+    min-height: 58.5px;
+    max-height: 58.5px;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    overflow: hidden;
 }
 
 /* PRECIO Y DISPONIBILIDAD */
@@ -91,6 +141,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+
+    margin-top: auto;
 }
 
 .product-price {
@@ -112,14 +164,18 @@
     color: #F87171;
 }
 
-/* INTERACCIÓN VISUAL */
+/* INTERACCIÓN */
 
 .product-card:hover {
     border-color: #8B5CF6;
+    transform: translateY(-3px);
 }
 
-.product-card-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
+/* RESPONSIVE */
+
+@media (max-width: 550px) {
+    .product-card {
+        min-height: 410px;
+    }
 }
+

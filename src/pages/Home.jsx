@@ -6,7 +6,7 @@ import CategoryCard from "../Components/CategoryCard";
 import Carousel from "../Components/Carousel";
 
 import productService from "../services/productService";
-import categoryService from "../services/categoryService";
+import categoriaService from "../services/categoryService";
 
 import "../Styles/Home.css";
 
@@ -38,14 +38,12 @@ function Home() {
             setErrorProductos("");
             setErrorCategorias("");
 
-            // Consultamos ambos servicios independientemente
             const [resultadoProductos, resultadoCategorias] =
                 await Promise.allSettled([
                     productService.obtenerTodos(),
-                    categoryService.obtenerTodas()
+                    categoriaService.obtenerTodas()
                 ]);
 
-            // Evitar actualizar un componente desmontado
             if (!vigente) return;
 
             // PROCESAR PRODUCTOS
@@ -54,17 +52,13 @@ function Home() {
                 const datos = resultadoProductos.value;
 
                 if (Array.isArray(datos)) {
-
                     setProductos(
                         datos.filter((producto) => producto.activo)
                     );
-
                 } else {
-
                     setErrorProductos(
                         "La API devolvió un formato de productos inválido."
                     );
-
                 }
 
             } else {
@@ -82,17 +76,13 @@ function Home() {
                 const datos = resultadoCategorias.value;
 
                 if (Array.isArray(datos)) {
-
                     setCategorias(
                         datos.filter((categoria) => categoria.activa !== false)
                     );
-
                 } else {
-
                     setErrorCategorias(
                         "La API devolvió un formato de categorías inválido."
                     );
-
                 }
 
             } else {
@@ -117,12 +107,10 @@ function Home() {
 
     }, [intento]);
 
-
     // RECARGAR INFORMACIÓN
     function reintentarCarga() {
         setIntento((anterior) => anterior + 1);
     }
-
 
     return (
 
@@ -139,20 +127,19 @@ function Home() {
                 <div className="categories-heading">
 
                     <span className="categories-tag">
-                        DESCUBRE TU GÉNERO
+                        EXPLORA EL UNIVERSO GAMING
                     </span>
 
                     <h2>
-                        Explora por <span>categoría</span>
+                        Encuentra todo para tu <span>setup</span>
                     </h2>
 
                     <p>
-                        Encuentra tu próxima aventura entre
-                        nuestros géneros destacados.
+                        Explora nuestra selección de videojuegos,
+                        consolas, periféricos y accesorios gaming.
                     </p>
 
                 </div>
-
 
                 <div className="categories-grid">
 
@@ -185,7 +172,7 @@ function Home() {
                             <CategoryCard
                                 key={category.id}
                                 id={category.id}
-                                numero={`0${index + 1}`}
+                                numero={String(index + 1).padStart(2, "0")}
                                 nombre={category.nombre}
                                 descripcion={category.descripcion}
                             />
@@ -204,7 +191,6 @@ function Home() {
 
             </section>
 
-
             {/* SECCIÓN DE PRODUCTOS DESTACADOS */}
             <section
                 className="products-section"
@@ -218,20 +204,20 @@ function Home() {
                     </span>
 
                     <h2>
-                        Juegos <span>destacados</span>
+                        Productos <span>destacados</span>
                     </h2>
 
                     <p>
-                        Descubre algunos de nuestros títulos seleccionados.
+                        Descubre productos seleccionados para llevar
+                        tu experiencia gaming al siguiente nivel.
                     </p>
 
                 </div>
 
-
                 {cargandoProductos ? (
 
                     <div className="home-data-state">
-                        Cargando videojuegos...
+                        Cargando productos...
                     </div>
 
                 ) : errorProductos ? (
@@ -257,7 +243,7 @@ function Home() {
                 ) : (
 
                     <div className="home-data-state">
-                        No hay videojuegos disponibles actualmente.
+                        No hay productos disponibles actualmente.
                     </div>
 
                 )}
@@ -271,7 +257,3 @@ function Home() {
 }
 
 export default Home;
-
-
-
-
