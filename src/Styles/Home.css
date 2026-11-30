@@ -105,3 +105,38 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ESTADOS DE CARGA, ERROR Y VACÍO */
+
+.home-data-state {
+    grid-column: 1 / -1;
+
+    padding: 35px 20px;
+
+    background-color: #1C1B29;
+    border: 1px solid #302D40;
+    border-radius: 10px;
+
+    color: #B8B8C5;
+    font-size: 14px;
+    text-align: center;
+}
+
+.home-retry-button {
+    margin-top: 15px;
+    padding: 11px 18px;
+
+    background-color: #8B5CF6;
+    border: none;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.home-retry-button:hover {
+    background-color: #7C3AED;
+}

@@ -1,95 +1,290 @@
-import { useState } from "react";
+
 import { Link } from "react-router";
+
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+
 import "../Styles/Cart.css";
 
-function Cart() {
-    const { showToast } = useToast();
+function CartProductImage({ imagenUrl, nombre }) {
 
-    const [productos, setProductos] = useState([
-        {
-            id: 1,
-            nombre: "Cyberpunk 2077",
-            categoria: "RPG · Acción",
-            precio: 799,
-            cantidad: 1,
-        },
-        {
-            id: 4,
-            nombre: "Red Dead Redemption 2",
-            categoria: "Aventura · Acción",
-            precio: 599,
-            cantidad: 1,
-        },
-    ]);
-
-    function aumentarCantidad(id) {
-        setProductos((previous) =>
-            previous.map((producto) =>
-                producto.id === id
-                    ? {
-                        ...producto,
-                        cantidad: producto.cantidad + 1,
-                    }
-                    : producto
-            )
-        );
-
-        showToast("Cantidad de producto actualizada.", "success");
+    function handleImageError(event) {
+        event.currentTarget.style.display = "none";
+        event.currentTarget.nextElementSibling.style.display = "flex";
     }
-
-    function disminuirCantidad(id) {
-        const producto = productos.find((item) => item.id === id);
-
-        if (producto.cantidad === 1) {
-            showToast(
-                "La cantidad mínima es 1. Si deseas quitarlo, elimínalo del carrito.",
-                "warning"
-            );
-            return;
-        }
-
-        setProductos((previous) =>
-            previous.map((item) =>
-                item.id === id
-                    ? {
-                        ...item,
-                        cantidad: item.cantidad - 1,
-                    }
-                    : item
-            )
-        );
-
-        showToast("Cantidad de producto actualizada.", "success");
-    }
-
-    function eliminarProducto(id) {
-        const producto = productos.find((item) => item.id === id);
-
-        setProductos((previous) =>
-            previous.filter((item) => item.id !== id)
-        );
-
-        showToast(
-            `${producto.nombre} eliminado del carrito.`,
-            "info"
-        );
-    }
-
-    const subtotal = productos.reduce(
-        (total, producto) =>
-            total + producto.precio * producto.cantidad,
-        0
-    );
-
-    const costoEnvio = subtotal === 0 || subtotal >= 999 ? 0 : 99;
-
-    const total = subtotal + costoEnvio;
 
     return (
+        <div className="cart-product-image">
+
+            {imagenUrl && (
+                <img
+                    src={imagenUrl}
+                    alt={nombre}
+                    onError={handleImageError}
+                />
+            )}
+
+            <span style={{ display: imagenUrl ? "none" : "flex" }}>
+                CAPYGAMES
+            </span>
+
+        </div>
+    );
+
+}
+
+
+function Cart() {
+
+    const {
+        isAuthenticated,
+        isAdmin,
+        loadingSession
+    } = useAuth();
+
+    const {
+        items,
+        itemCount,
+        subtotal,
+        costoEnvio,
+        total,
+        loading,
+        updating,
+        error,
+        obtenerCarrito,
+        actualizarCantidad,
+        eliminarProducto
+    } = useCart();
+
+    const { showToast } = useToast();
+
+
+    // ACTUALIZAR CANTIDAD
+    async function cambiarCantidad(item, nuevaCantidad) {
+
+        try {
+
+            await actualizarCantidad(item.id, nuevaCantidad);
+
+            showToast(
+                "Cantidad actualizada correctamente.",
+                "success"
+            );
+
+        } catch (err) {
+
+            showToast(
+                err.message || "No fue posible actualizar la cantidad.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // ELIMINAR PRODUCTO
+    async function handleEliminar(item) {
+
+        try {
+
+            await eliminarProducto(item.id);
+
+            showToast(
+                `${item.nombreProducto} eliminado del carrito.`,
+                "success"
+            );
+
+        } catch (err) {
+
+            showToast(
+                err.message || "No fue posible eliminar el producto.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // CONSULTAR NUEVAMENTE EL CARRITO
+    async function handleReintentar() {
+
+        try {
+
+            await obtenerCarrito();
+
+            showToast(
+                "Carrito actualizado.",
+                "success"
+            );
+
+        } catch {
+
+            showToast(
+                "No fue posible recuperar el carrito.",
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // COMPROBAR CARGA DE SESIÓN
+    if (loadingSession) {
+
+        return (
+            <main className="cart-page">
+                <div className="cart-state">
+                    Comprobando sesión...
+                </div>
+            </main>
+        );
+
+    }
+
+
+    // COMPROBAR AUTENTICACIÓN
+    if (!isAuthenticated || isAdmin) {
+
+        return (
+            <main className="cart-page">
+
+                <div className="cart-heading">
+                    <span>CAPYGAMES STORE</span>
+                    <h1>Mi <strong>carrito</strong></h1>
+                </div>
+
+                <div className="cart-empty">
+
+                    <h3>
+                        {!isAuthenticated
+                            ? "Inicia sesión para consultar tu carrito"
+                            : "El carrito no está disponible para administradores"}
+                    </h3>
+
+                    <p>
+                        {!isAuthenticated
+                            ? "Accede con tu cuenta de cliente para agregar y consultar productos."
+                            : "Esta funcionalidad está disponible para cuentas de cliente."}
+                    </p>
+
+                    <Link
+                        to={!isAuthenticated ? "/login" : "/"}
+                        className="cart-continue"
+                    >
+                        {!isAuthenticated
+                            ? "Iniciar sesión"
+                            : "Volver al inicio"}
+                    </Link>
+
+                </div>
+
+            </main>
+        );
+
+    }
+
+
+    // ESTADO DE CARGA
+    if (loading) {
+
+        return (
+            <main className="cart-page">
+
+                <div className="cart-state">
+                    Cargando tu carrito...
+                </div>
+
+            </main>
+        );
+
+    }
+
+
+    // ESTADO DE ERROR
+    if (error) {
+
+        return (
+            <main className="cart-page">
+
+                <div className="cart-empty">
+
+                    <h3>No pudimos cargar tu carrito</h3>
+
+                    <p>{error}</p>
+
+                    <button
+                        type="button"
+                        className="checkout-button"
+                        onClick={handleReintentar}
+                    >
+                        REINTENTAR
+                    </button>
+
+                </div>
+
+            </main>
+        );
+
+    }
+
+
+    // CARRITO VACÍO
+    if (items.length === 0) {
+
+        return (
+            <main className="cart-page">
+
+                <div className="cart-heading">
+                    <span>CAPYGAMES STORE</span>
+
+                    <h1>
+                        Mi <strong>carrito</strong>
+                    </h1>
+
+                    <p>
+                        Revisa tus productos antes de continuar.
+                    </p>
+                </div>
+
+                <div className="cart-empty">
+
+                    <div className="cart-empty-icon">
+                        🛒
+                    </div>
+
+                    <h3>Tu carrito está vacío</h3>
+
+                    <p>
+                        Parece que todavía no has agregado
+                        productos a tu carrito.
+                    </p>
+
+                    <Link
+                        to="/productos"
+                        className="cart-continue"
+                    >
+                        Explorar productos
+                    </Link>
+
+                </div>
+
+            </main>
+        );
+
+    }
+
+
+    return (
+
         <main className="cart-page">
 
+            {/* ENCABEZADO */}
             <div className="cart-heading">
+
                 <span>CAPYGAMES STORE</span>
 
                 <h1>
@@ -99,81 +294,111 @@ function Cart() {
                 <p>
                     Revisa tus productos antes de continuar.
                 </p>
+
             </div>
+
 
             <div className="cart-layout">
 
+                {/* PRODUCTOS */}
                 <section className="cart-products">
 
                     <h2>
-                        Productos seleccionados ({productos.length})
+                        Productos seleccionados ({itemCount})
                     </h2>
 
-                    {productos.length === 0 ? (
-                        <div className="cart-empty">
-                            <div className="cart-empty-icon">
-                                🛒
-                            </div>
 
-                            <h3>Tu carrito está vacío</h3>
+                    {items.map((item) => {
 
-                            <p>
-                                Parece que todavía no has agregado
-                                productos a tu carrito.
-                            </p>
+                        const disponible =
+                            item.productoActivo &&
+                            item.stockDisponible > 0;
 
-                            <Link
-                                to="/productos"
-                                className="cart-continue"
-                            >
-                                Explorar productos
-                            </Link>
-                        </div>
-                    ) : (
-                        productos.map((producto) => (
+                        const puedeAumentar =
+                            disponible &&
+                            item.cantidad < item.stockDisponible;
+
+                        return (
+
                             <article
                                 className="cart-item"
-                                key={producto.id}
+                                key={item.id}
                             >
 
-                                <div className="cart-product-image">
-                                    <span>CAPYGAMES</span>
-                                </div>
+                                {/* IMAGEN */}
+                                <CartProductImage
+                                    imagenUrl={item.imagenUrl}
+                                    nombre={item.nombreProducto}
+                                />
 
+
+                                {/* INFORMACIÓN */}
                                 <div className="cart-product-info">
 
-                                    <h3>{producto.nombre}</h3>
+                                    <h3>
+                                        {item.nombreProducto}
+                                    </h3>
 
-                                    <p>{producto.categoria}</p>
+                                    <p className={
+                                        disponible
+                                            ? "cart-stock available"
+                                            : "cart-stock unavailable"
+                                    }>
+                                        {disponible
+                                            ? `${item.stockDisponible} unidades disponibles`
+                                            : "Producto no disponible"}
+                                    </p>
 
                                     <strong>
-                                        ${producto.precio.toFixed(2)}
+                                        ${Number(item.precioUnitario).toFixed(2)}
                                     </strong>
 
                                 </div>
 
+
+                                {/* ACCIONES */}
                                 <div className="cart-item-actions">
 
                                     <div className="cart-quantity">
 
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                disminuirCantidad(producto.id)
+                                            disabled={
+                                                updating ||
+                                                !disponible ||
+                                                item.cantidad <= 1
                                             }
+                                            onClick={() => {
+                                                const nuevaCantidad = Math.min(
+                                                    item.cantidad - 1,
+                                                    item.stockDisponible
+                                                );
+
+                                                cambiarCantidad(
+                                                    item,
+                                                    Math.max(1, nuevaCantidad)
+                                                );
+                                            }}
                                             aria-label="Disminuir cantidad"
                                         >
                                             −
                                         </button>
 
                                         <span>
-                                            {producto.cantidad}
+                                            {item.cantidad}
                                         </span>
 
                                         <button
                                             type="button"
+                                            disabled={
+                                                updating ||
+                                                !puedeAumentar
+                                            }
                                             onClick={() =>
-                                                aumentarCantidad(producto.id)
+                                                cambiarCantidad(
+                                                    item,
+                                                    item.cantidad + 1
+                                                )
                                             }
                                             aria-label="Aumentar cantidad"
                                         >
@@ -182,12 +407,12 @@ function Cart() {
 
                                     </div>
 
+
                                     <button
                                         type="button"
                                         className="cart-remove"
-                                        onClick={() =>
-                                            eliminarProducto(producto.id)
-                                        }
+                                        disabled={updating}
+                                        onClick={() => handleEliminar(item)}
                                     >
                                         Eliminar
                                     </button>
@@ -195,20 +420,23 @@ function Cart() {
                                 </div>
 
                             </article>
-                        ))
-                    )}
 
-                    {productos.length > 0 && (
-                        <Link
-                            to="/productos"
-                            className="cart-continue"
-                        >
-                            ← Seguir explorando
-                        </Link>
-                    )}
+                        );
+
+                    })}
+
+
+                    <Link
+                        to="/productos"
+                        className="cart-continue"
+                    >
+                        ← Seguir explorando
+                    </Link>
 
                 </section>
 
+
+                {/* RESUMEN */}
                 <aside className="cart-summary">
 
                     <h2>Resumen de compra</h2>
@@ -217,56 +445,53 @@ function Cart() {
                         <span>Subtotal</span>
 
                         <span>
-                            ${subtotal.toFixed(2)}
+                            ${Number(subtotal).toFixed(2)}
                         </span>
                     </div>
+
 
                     <div className="summary-line">
                         <span>Envío</span>
 
                         <span>
-                            {costoEnvio === 0
+                            {Number(costoEnvio) === 0
                                 ? "Gratis"
-                                : `$${costoEnvio.toFixed(2)}`}
+                                : `$${Number(costoEnvio).toFixed(2)}`}
                         </span>
                     </div>
 
+
                     <p className="shipping-message">
+
                         {subtotal >= 999
                             ? "¡Tu compra tiene envío gratis!"
-                            : subtotal > 0
-                                ? `Te faltan $${(999 - subtotal).toFixed(2)} para obtener envío gratis.`
-                                : "Envío gratis en compras de $999 o más."}
+                            : `Te faltan $${(999 - subtotal).toFixed(2)} para obtener envío gratis.`}
+
                     </p>
 
+
                     <div className="summary-total">
+
                         <span>Total</span>
 
                         <strong>
-                            ${total.toFixed(2)}
+                            ${Number(total).toFixed(2)}
                         </strong>
+
                     </div>
 
-                    {productos.length > 0 ? (
-                        <Link
-                            to="/checkout"
-                            className="checkout-button"
-                        >
-                            CONTINUAR CON LA COMPRA
-                        </Link>
-                    ) : (
-                        <button
-                            type="button"
-                            className="checkout-button"
-                            disabled
-                        >
-                            CONTINUAR CON LA COMPRA
-                        </button>
-                    )}
+
+                    <button
+                        type="button"
+                        className="checkout-button"
+                        disabled
+                        title="El checkout se integrará en la siguiente etapa."
+                    >
+                        CONTINUAR CON LA COMPRA
+                    </button>
 
                     <p className="checkout-note">
-                        El envío y total se confirmarán al finalizar
-                        tu pedido.
+                        El envío y total se calculan desde el servidor.
                     </p>
 
                 </aside>
@@ -274,7 +499,10 @@ function Cart() {
             </div>
 
         </main>
+
     );
+
 }
 
 export default Cart;
+
