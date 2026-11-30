@@ -1,5 +1,5 @@
 
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
 import "../Styles/Checkout.css";
 
 function Checkout() {

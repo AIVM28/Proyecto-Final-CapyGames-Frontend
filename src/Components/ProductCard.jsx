@@ -1,6 +1,6 @@
 
 import "../Styles/ProductCard.css";
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
 
 function ProductCard({ producto, etiqueta }) {
 

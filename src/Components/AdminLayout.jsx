@@ -1,5 +1,5 @@
 
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import "../Styles/AdminLayout.css";
 
 function AdminLayout() {

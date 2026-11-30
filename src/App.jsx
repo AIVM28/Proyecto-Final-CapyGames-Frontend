@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet, Navigate } from "react-router";
+import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
 // Componentes

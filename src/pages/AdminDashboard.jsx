@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import adminService from "../services/adminService";
 import productService from "../services/productService";
@@ -7,6 +8,7 @@ function AdminDashboard() {
     const [summary, setSummary] = useState(null);
     const [orders, setOrders] = useState([]);
     const [lowStock, setLowStock] = useState([]);
+    const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -24,7 +26,9 @@ function AdminDashboard() {
                 ]);
 
             const summaryData =
-                summaryResponse?.data || summaryResponse?.resumen || summaryResponse;
+                summaryResponse?.data ||
+                summaryResponse?.resumen ||
+                summaryResponse;
 
             const ordersData = Array.isArray(ordersResponse)
                 ? ordersResponse
@@ -42,12 +46,13 @@ function AdminDashboard() {
 
             setSummary(summaryData);
             setOrders(ordersData);
+            setProducts(productsData);
 
             // Identifica productos activos con cinco unidades o menos
             setLowStock(
                 productsData.filter(
                     (product) =>
-                        product.stock <= 5 &&
+                        Number(product.stock) <= 5 &&
                         product.activo !== false &&
                         product.activa !== false
                 )
@@ -63,11 +68,18 @@ function AdminDashboard() {
         loadDashboard();
     }, []);
 
-    const totalProducts =
+    // Si el resumen de la API devuelve 0, utiliza la lista real de productos
+    const totalProductsFromSummary = Number(
         summary?.totalProductos ??
         summary?.productos ??
         summary?.cantidadProductos ??
-        0;
+        0
+    );
+
+    const totalProducts =
+        totalProductsFromSummary > 0
+            ? totalProductsFromSummary
+            : products.length;
 
     const totalOrders =
         summary?.totalPedidos ??
@@ -143,6 +155,7 @@ function AdminDashboard() {
                 <button
                     className="admin-dashboard-refresh"
                     onClick={loadDashboard}
+                    disabled={loading}
                 >
                     Actualizar
                 </button>

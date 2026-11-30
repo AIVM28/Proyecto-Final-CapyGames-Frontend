@@ -1,6 +1,7 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import categoryService from "../services/categoryService";
+import categoriaService from "../services/categoriaService";
 import "../Styles/AdminCategories.css";
 
 function AdminCategories() {
@@ -10,19 +11,21 @@ function AdminCategories() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Carga las categorías desde la API
     const loadCategories = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await categoryService.obtenerTodas();
+            const response = await categoriaService.obtenerTodas();
 
             const data = Array.isArray(response)
                 ? response
-                : response?.data || response?.categorias || response?.items || [];
+                : response?.data ??
+                  response?.categorias ??
+                  response?.items ??
+                  [];
 
-            setCategories(data);
+            setCategories(Array.isArray(data) ? data : []);
         } catch (err) {
             setError(err.message || "No se pudieron cargar las categorías.");
         } finally {
@@ -34,32 +37,29 @@ function AdminCategories() {
         loadCategories();
     }, []);
 
-    // Busca por nombre o descripción
+    const isActive = (category) =>
+        category.activa !== false && category.activo !== false;
+
     const filteredCategories = categories.filter((category) => {
         const name = (category.nombre || "").toLowerCase();
         const description = (category.descripcion || "").toLowerCase();
         const searchText = search.toLowerCase();
 
-        const isActive = category.activa !== false && category.activo !== false;
-
         const matchesSearch =
-            name.includes(searchText) || description.includes(searchText);
+            name.includes(searchText) ||
+            description.includes(searchText);
 
         const matchesStatus =
             statusFilter === "todas" ||
-            (statusFilter === "activas" && isActive) ||
-            (statusFilter === "inactivas" && !isActive);
+            (statusFilter === "activas" && isActive(category)) ||
+            (statusFilter === "inactivas" && !isActive(category));
 
         return matchesSearch && matchesStatus;
     });
 
-    const activeCount = categories.filter(
-        (category) => category.activa !== false && category.activo !== false
-    ).length;
-
+    const activeCount = categories.filter(isActive).length;
     const inactiveCount = categories.length - activeCount;
 
-    // Desactiva una categoría seleccionada
     const handleDeactivate = async (category) => {
         const confirmed = window.confirm(
             `¿Deseas desactivar la categoría "${category.nombre}"?`
@@ -68,143 +68,243 @@ function AdminCategories() {
         if (!confirmed) return;
 
         try {
-            await categoryService.eliminar(category.id);
+            await categoriaService.desactivar(category.id);
             await loadCategories();
         } catch (err) {
-            alert(err.message || "No se pudo desactivar la categoría.");
+            window.alert(
+                err.message || "No se pudo desactivar la categoría."
+            );
         }
     };
 
     return (
         <section className="admin-categories">
-            <div className="admin-categories-header">
-                <div>
+            <header className="admin-categories-header">
+                <div className="admin-categories-title">
+                    <span className="admin-categories-eyebrow">
+                        ADMINISTRACIÓN
+                    </span>
+
                     <h1>Categorías</h1>
-                    <p>Administra las categorías de tus productos.</p>
+
+                    <p>
+                        Organiza y administra las categorías de tu catálogo.
+                    </p>
                 </div>
 
-                <Link to="/admin/categorias/nueva" className="admin-category-create">
-                    + Nueva categoría
+                <Link
+                    to="/admin/categorias/nueva"
+                    className="admin-category-create"
+                >
+                    <span>＋</span>
+                    Nueva categoría
                 </Link>
-            </div>
+            </header>
 
             <div className="admin-categories-stats">
-                <div className="admin-category-stat">
-                    <span>Total de categorías</span>
-                    <strong>{categories.length}</strong>
-                </div>
+                <article className="admin-category-stat">
+                    <div className="admin-category-stat-icon purple">
+                        <span>▦</span>
+                    </div>
 
-                <div className="admin-category-stat">
-                    <span>Categorías activas</span>
-                    <strong>{activeCount}</strong>
-                </div>
+                    <div>
+                        <span>Total de categorías</span>
+                        <strong>{categories.length}</strong>
+                    </div>
+                </article>
 
-                <div className="admin-category-stat">
-                    <span>Categorías inactivas</span>
-                    <strong>{inactiveCount}</strong>
-                </div>
+                <article className="admin-category-stat">
+                    <div className="admin-category-stat-icon green">
+                        <span>✓</span>
+                    </div>
+
+                    <div>
+                        <span>Categorías activas</span>
+                        <strong>{activeCount}</strong>
+                    </div>
+                </article>
+
+                <article className="admin-category-stat">
+                    <div className="admin-category-stat-icon red">
+                        <span>×</span>
+                    </div>
+
+                    <div>
+                        <span>Categorías inactivas</span>
+                        <strong>{inactiveCount}</strong>
+                    </div>
+                </article>
             </div>
 
-            <div className="admin-categories-filters">
-                <input
-                    type="search"
-                    placeholder="Buscar categoría..."
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                />
+            <section className="admin-categories-panel">
+                <div className="admin-categories-panel-header">
+                    <div>
+                        <h2>Listado de categorías</h2>
+                        <p>
+                            {filteredCategories.length} categorías encontradas
+                        </p>
+                    </div>
 
-                <select
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                >
-                    <option value="todas">Todos los estados</option>
-                    <option value="activas">Activas</option>
-                    <option value="inactivas">Inactivas</option>
-                </select>
-            </div>
-
-            {loading && (
-                <div className="admin-categories-message">
-                    Cargando categorías...
+                    <button
+                        className="admin-categories-refresh"
+                        onClick={loadCategories}
+                        disabled={loading}
+                    >
+                        ↻ Actualizar
+                    </button>
                 </div>
-            )}
 
-            {error && !loading && (
-                <div className="admin-categories-error">
-                    <p>{error}</p>
-                    <button onClick={loadCategories}>Reintentar</button>
+                <div className="admin-categories-filters">
+                    <div className="admin-category-search">
+                        <span>⌕</span>
+
+                        <input
+                            type="search"
+                            placeholder="Buscar por nombre o descripción..."
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
+                    </div>
+
+                    <select
+                        value={statusFilter}
+                        onChange={(event) => setStatusFilter(event.target.value)}
+                    >
+                        <option value="todas">Todos los estados</option>
+                        <option value="activas">Activas</option>
+                        <option value="inactivas">Inactivas</option>
+                    </select>
                 </div>
-            )}
 
-            {!loading && !error && filteredCategories.length === 0 && (
-                <div className="admin-categories-message">
-                    No se encontraron categorías.
-                </div>
-            )}
+                {loading && (
+                    <div className="admin-categories-message">
+                        <div className="admin-category-loader" />
+                        <p>Cargando categorías...</p>
+                    </div>
+                )}
 
-            {!loading && !error && filteredCategories.length > 0 && (
-                <div className="admin-categories-table-container">
-                    <table className="admin-categories-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
+                {error && !loading && (
+                    <div className="admin-categories-error">
+                        <strong>No se pudieron cargar las categorías</strong>
+                        <p>{error}</p>
 
-                        <tbody>
-                            {filteredCategories.map((category) => {
-                                const isActive =
-                                    category.activa !== false &&
-                                    category.activo !== false;
+                        <button onClick={loadCategories}>
+                            Reintentar
+                        </button>
+                    </div>
+                )}
 
-                                return (
-                                    <tr key={category.id}>
-                                        <td>{category.id}</td>
-                                        <td>{category.nombre}</td>
-                                        <td>
-                                            {category.descripcion || "Sin descripción"}
-                                        </td>
-                                        <td>
-                                            <span
-                                                className={`admin-category-status ${
-                                                    isActive ? "active" : "inactive"
-                                                }`}
-                                            >
-                                                {isActive ? "Activa" : "Inactiva"}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="admin-category-actions">
-                                                <Link
-                                                    to={`/admin/categorias/${category.id}/editar`}
-                                                    className="admin-category-edit"
+                {!loading && !error && filteredCategories.length === 0 && (
+                    <div className="admin-categories-empty">
+                        <div className="admin-categories-empty-icon">▦</div>
+
+                        <h3>No se encontraron categorías</h3>
+
+                        <p>
+                            {search || statusFilter !== "todas"
+                                ? "Prueba cambiando los filtros de búsqueda."
+                                : "Aún no hay categorías registradas."}
+                        </p>
+
+                        {!search && statusFilter === "todas" && (
+                            <Link
+                                to="/admin/categorias/nueva"
+                                className="admin-category-create"
+                            >
+                                ＋ Crear primera categoría
+                            </Link>
+                        )}
+                    </div>
+                )}
+
+                {!loading && !error && filteredCategories.length > 0 && (
+                    <div className="admin-categories-table-container">
+                        <table className="admin-categories-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Categoría</th>
+                                    <th>Descripción</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {filteredCategories.map((category) => {
+                                    const active = isActive(category);
+
+                                    return (
+                                        <tr key={category.id}>
+                                            <td>
+                                                <span className="admin-category-id">
+                                                    #{category.id}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div className="admin-category-name">
+                                                    <div className="admin-category-avatar">
+                                                        {category.nombre
+                                                            ?.charAt(0)
+                                                            ?.toUpperCase() || "C"}
+                                                    </div>
+
+                                                    <strong>
+                                                        {category.nombre || "Sin nombre"}
+                                                    </strong>
+                                                </div>
+                                            </td>
+
+                                            <td className="admin-category-description">
+                                                {category.descripcion ||
+                                                    "Sin descripción"}
+                                            </td>
+
+                                            <td>
+                                                <span
+                                                    className={`admin-category-status ${
+                                                        active
+                                                            ? "active"
+                                                            : "inactive"
+                                                    }`}
                                                 >
-                                                    Editar
-                                                </Link>
+                                                    <span className="admin-category-status-dot" />
+                                                    {active
+                                                        ? "Activa"
+                                                        : "Inactiva"}
+                                                </span>
+                                            </td>
 
-                                                {isActive && (
-                                                    <button
-                                                        className="admin-category-disable"
-                                                        onClick={() =>
-                                                            handleDeactivate(category)
-                                                        }
+                                            <td>
+                                                <div className="admin-category-actions">
+                                                    <Link
+                                                        to={`/admin/categorias/${category.id}/editar`}
+                                                        className="admin-category-edit"
                                                     >
-                                                        Desactivar
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+                                                        ✎ Editar
+                                                    </Link>
+
+                                                    {active && (
+                                                        <button
+                                                            className="admin-category-disable"
+                                                            onClick={() =>
+                                                                handleDeactivate(category)
+                                                            }
+                                                        >
+                                                            Desactivar
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
         </section>
     );
 }
