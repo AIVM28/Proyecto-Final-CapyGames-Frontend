@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router";
 import ProductCard from "../Components/ProductCard";
 
 import productService from "../services/productService";
-import categoriaService from "../services/categoriaService";
+import categoryService from "../services/categoryService";
 
 import "../Styles/Products.css";
 
@@ -46,7 +46,7 @@ function Products() {
 
             try {
 
-                const respuesta = await categoriaService.obtenerTodas();
+                const respuesta = await categoryService.obtenerTodas();
 
                 if (!Array.isArray(respuesta)) {
                     throw new Error("La API devolvió un formato de categorías inválido.");
