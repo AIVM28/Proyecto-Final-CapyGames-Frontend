@@ -5,12 +5,13 @@ import { Routes, Route, Outlet } from "react-router";
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 import AdminLayout from "./Components/AdminLayout";
+import ProtectedRoute from "./Components/ProtectedRoute";
 import "./Styles/StoreLayout.css";
 
 // Páginas públicas
 import Home from "./pages/Home";
 import Products from "./pages/Products";
-import ProductDetail from "./pages/ProductDetail";
+import ProductDetail from "./pages/ProductDetail";<<<<<<
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Cart from "./pages/Cart";
@@ -75,27 +76,47 @@ function App() {
 
                 <Route
                     path="/carrito"
-                    element={<Cart />}
+                    element={
+                        <ProtectedRoute>
+                            <Cart />
+                        </ProtectedRoute>
+                    }
                 />
 
                 <Route
                     path="/direcciones"
-                    element={<Addresses />}
+                    element={
+                        <ProtectedRoute>
+                            <Addresses />
+                        </ProtectedRoute>
+                    }   
                 />
 
                 <Route
                     path="/checkout"
-                    element={<Checkout />}
+                    element={
+                        <ProtectedRoute>
+                            <Checkout />
+                        </ProtectedRoute>
+                    }
                 />
 
                 <Route
                     path="/pedidos"
-                    element={<MyOrders />}
+                    element={
+                        <ProtectedRoute>
+                            <MyOrders />
+                        </ProtectedRoute>
+                    }
                 />
 
                 <Route
                     path="/perfil"
-                    element={<Profile />}
+                    element={
+                        <ProtectedRoute>
+                            <Profile />
+                        </ProtectedRoute>
+                    }
                 />
 
                 <Route
@@ -108,7 +129,11 @@ function App() {
             {/* PANEL ADMINISTRATIVO */}
             <Route
                 path="/admin"
-                element={<AdminLayout />}
+                element={
+                    <ProtectedRoute role="Administrador">
+                        <AdminLayout />
+                    </ProtectedRoute>
+                }
             >
 
                 <Route

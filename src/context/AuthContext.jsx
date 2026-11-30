@@ -3,6 +3,7 @@ import {
     useContext,
     useEffect,
     useState,
+    useCallback
 } from "react";
 
 import authService from "../services/authService";
@@ -40,18 +41,17 @@ export function AuthProvider({ children }) {
         Boolean(localStorage.getItem(TOKEN_KEY))
     );
 
-    function logout() {
+    const logout = useCallback(() => {
         clearAuthStorage();
         setTokenState(null);
         setUser(null);
         setLoadingSession(false);
-    }
+    }, []);
 
     useEffect(() => {
         let active = true;
 
         if (!token) {
-            setLoadingSession(false);
             return;
         }
 
@@ -63,12 +63,21 @@ export function AuthProvider({ children }) {
                 saveUser(profile);
             })
             .catch((error) => {
-                if (!active) return;
+            if (!active) return;
 
-                if (error.status === 401 || error.status === 403) {
-                    logout();
-                }
-            })
+            if (
+                error.status === 401 ||
+                error.status === 403 ||
+                error.status === 404
+            ) {
+                logout();
+            } else {
+                console.error(
+                    "No se pudo verificar la sesión:",
+                    error.message
+                );
+            }
+        })
             .finally(() => {
                 if (active) {
                     setLoadingSession(false);
@@ -78,7 +87,7 @@ export function AuthProvider({ children }) {
         return () => {
             active = false;
         };
-    }, [token]);
+    }, [token, logout]);
 
     async function login(credentials) {
         const response = await authService.login(credentials);
@@ -134,6 +143,7 @@ export function AuthProvider({ children }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     const context = useContext(AuthContext);
 

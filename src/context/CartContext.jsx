@@ -122,10 +122,13 @@ export function CartProvider({ children }) {
 
         if (loadingSession) return;
 
-        if (!isAuthenticated || isAdmin) {
+       if (!isAuthenticated || isAdmin) {
+            /* eslint-disable react-hooks/set-state-in-effect */
             setCarrito(null);
             setError(null);
             setLoading(false);
+            /* eslint-enable react-hooks/set-state-in-effect */
+
             return;
         }
 
@@ -175,6 +178,7 @@ export function CartProvider({ children }) {
 }
 
 // Hook para consumir el carrito desde cualquier componente.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
     const context = useContext(CartContext);
 
