@@ -105,13 +105,12 @@ function Register() {
 
         // PREPARAR DATOS PARA EL SERVIDOR
         const datosRegistro = {
-
             nombre: form.nombre.trim(),
             apellidos: form.apellidos.trim(),
             email: form.email.trim().toLowerCase(),
             telefono: form.telefono.trim(),
             password: form.password,
-
+            confirmarPassword: form.confirmarPassword,
         };
 
 
