@@ -188,11 +188,20 @@
     border-color: #8B5CF6;
 }
 
-/* BOTÓN */
+/* ACCIONES DEL FORMULARIO */
+
+.profile-form-actions {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* GUARDAR CAMBIOS */
 
 .profile-save-button {
-    width: 100%;
-    margin-top: 25px;
+    flex: 1;
+    width: auto;
     padding: 14px;
 
     background-color: #8B5CF6;
@@ -204,13 +213,41 @@
     font-size: 12px;
 
     cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
-.profile-save-button:hover {
+.profile-save-button:hover:not(:disabled) {
     background-color: #7C3AED;
 }
 
-/* RESPONSIVE */
+/* CANCELAR */
+
+.profile-cancel-button {
+    padding: 14px 24px;
+
+    background-color: #302744;
+    border: 1px solid #51406F;
+    border-radius: 7px;
+
+    color: #C4B5FD;
+    font-weight: bold;
+    font-size: 12px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.profile-cancel-button:hover:not(:disabled) {
+    background-color: #403455;
+    border-color: #8B5CF6;
+    color: #FFFFFF;
+}
+
+.profile-save-button:disabled,
+.profile-cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 @media (max-width: 750px) {
 
@@ -238,4 +275,12 @@
         padding: 20px;
     }
 
+    .profile-form-actions {
+    flex-direction: column;
+    }
+
+    .profile-save-button,
+    .profile-cancel-button {
+        width: 100%;
+    }
 }

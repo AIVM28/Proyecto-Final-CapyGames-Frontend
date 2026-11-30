@@ -65,15 +65,16 @@
     gap: 20px;
 }
 
-/* IMAGEN PROVISIONAL */
+/* IMAGEN DEL PRODUCTO */
 
 .cart-product-image {
-    width: 100px;
-    height: 110px;
+    width: 90px;
+    height: 135px;
     flex-shrink: 0;
+    overflow: hidden;
 
     background-color: #302744;
-    border-radius: 7px;
+    border-radius: 8px;
 
     display: flex;
     align-items: center;
@@ -82,6 +83,14 @@
     color: #A78BFA;
     font-size: 11px;
     font-weight: bold;
+}
+
+.cart-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
 }
 
 /* INFORMACIÓN */
@@ -116,26 +125,89 @@
     gap: 15px;
 }
 
+/* CONTROL DE CANTIDAD */
+
 .cart-quantity {
     display: flex;
     align-items: center;
-    gap: 15px;
+    justify-content: center;
+    gap: 10px;
 
     background-color: #11111B;
     border: 1px solid #302D40;
-    border-radius: 7px;
+    border-radius: 8px;
 
-    padding: 8px 12px;
-    color: #A78BFA;
-}
-
-.cart-quantity span {
+    padding: 7px 10px;
     color: #FFFFFF;
 }
 
+.cart-quantity span {
+    min-width: 20px;
+    text-align: center;
+
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.cart-quantity button {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #302744;
+    border: 1px solid #51406F;
+    border-radius: 6px;
+
+    color: #C4B5FD;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cart-quantity button:hover:not(:disabled) {
+    background-color: #8B5CF6;
+    border-color: #8B5CF6;
+    color: #FFFFFF;
+}
+
+.cart-quantity button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* BOTÓN ELIMINAR */
+
 .cart-remove {
+    padding: 8px 14px;
+
+    background-color: rgba(248, 113, 113, 0.10);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    border-radius: 6px;
+
     color: #F87171;
     font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cart-remove:hover:not(:disabled) {
+    background-color: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+
+.cart-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* REGRESAR AL CATÁLOGO */
@@ -246,8 +318,8 @@
     }
 
     .cart-product-image {
-        width: 75px;
-        height: 90px;
+        width: 70px;
+        height: 105px;
     }
 
     .cart-item-actions {
