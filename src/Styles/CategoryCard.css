@@ -41,3 +41,8 @@
     background-color: #272337;
     border-color: #8B5CF6;
 }
+
+.category-card {
+    text-decoration: none;
+    color: inherit;
+}

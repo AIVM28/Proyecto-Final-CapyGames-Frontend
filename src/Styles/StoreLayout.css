@@ -1,0 +1,23 @@
+/* ESTRUCTURA GENERAL DE LA TIENDA */
+
+.store-layout {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.store-content {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* PERMITE QUE LAS PÁGINAS OCUPEN EL ESPACIO DISPONIBLE */
+
+.store-content > * {
+    flex: 1;
+}

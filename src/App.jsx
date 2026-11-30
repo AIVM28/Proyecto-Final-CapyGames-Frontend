@@ -6,11 +6,12 @@ import Header from "./Components/Header";
 import Footer from "./Components/Footer";
 import AdminLayout from "./Components/AdminLayout";
 import ProtectedRoute from "./Components/ProtectedRoute";
+import "./Styles/StoreLayout.css";
 
 // Páginas públicas
 import Home from "./pages/Home";
 import Products from "./pages/Products";
-import ProductDetail from "./pages/ProductDetail";
+import ProductDetail from "./pages/ProductDetail";<<<<<<
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Cart from "./pages/Cart";
@@ -30,11 +31,17 @@ import AdminCategoryForm from "./pages/AdminCategoryForm";
 // Layout de la tienda pública
 function StoreLayout() {
     return (
-        <>
+        <div className="store-layout">
+
             <Header />
-            <Outlet />
+
+            <div className="store-content">
+                <Outlet />
+            </div>
+
             <Footer />
-        </>
+
+        </div>
     );
 }
 
