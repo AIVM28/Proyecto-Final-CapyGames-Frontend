@@ -7,15 +7,18 @@ import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import ToastContainer from "./Components/ToastContainer";
+import { CartProvider } from "./context/CartContext";
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>
         <BrowserRouter>
             <AuthProvider>
-                <ToastProvider>
-                    <App />
-                    <ToastContainer />
-                </ToastProvider>
+                <CartProvider>
+                    <ToastProvider>
+                        <App />
+                        <ToastContainer />
+                    </ToastProvider>
+                </CartProvider>
             </AuthProvider>
         </BrowserRouter>
     </StrictMode>

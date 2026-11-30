@@ -1,37 +1,52 @@
 import { apiRequest } from "./api";
 
 const productService = {
-    obtenerTodos(params = {}) {
-        const query = new URLSearchParams();
+    obtenerTodos({ categoriaId, buscar } = {}) {
+        const params = new URLSearchParams();
 
-        if (params.categoriaId) query.append("categoriaId", params.categoriaId);
-        if (params.buscar) query.append("buscar", params.buscar);
+        if (categoriaId !== undefined && categoriaId !== null && categoriaId !== "") {
+            params.append("categoriaId", categoriaId);
+        }
 
-        const qs = query.toString();
+        if (buscar?.trim()) {
+            params.append("buscar", buscar.trim());
+        }
 
-        return apiRequest(`/api/productos${qs ? `?${qs}` : ""}`);
-    },
+        const query = params.toString();
 
-    obtenerPorId(id) {
-        return apiRequest(`/api/productos/${id}`);
-    },
-
-    crear(datos) {
-        return apiRequest("/api/productos", {
-            method: "POST",
-            body: datos,
+        return apiRequest(`/api/Productos${query ? `?${query}` : ""}`, {
+            auth: false,
         });
     },
 
-    actualizar(id, datos) {
-        return apiRequest(`/api/productos/${id}`, {
+    obtenerPorId(id) {
+        return apiRequest(`/api/Productos/${id}`, {
+            auth: false,
+        });
+    },
+
+    crear(producto) {
+        return apiRequest("/api/Productos", {
+            method: "POST",
+            body: producto,
+        });
+    },
+
+    actualizar(id, producto) {
+        return apiRequest(`/api/Productos/${id}`, {
             method: "PUT",
-            body: datos,
+            body: producto,
+        });
+    },
+
+    desactivar(id) {
+        return apiRequest(`/api/Productos/${id}`, {
+            method: "DELETE",
         });
     },
 
     eliminar(id) {
-        return apiRequest(`/api/productos/${id}`, {
+        return apiRequest(`/api/Productos/${id}`, {
             method: "DELETE",
         });
     },
