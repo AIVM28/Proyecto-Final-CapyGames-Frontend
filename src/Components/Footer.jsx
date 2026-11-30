@@ -1,7 +1,50 @@
 
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router";
+
 import "../Styles/Footer.css";
 
 function Footer() {
+    const location = useLocation();
+
+    // Desplazarse a una sección cuando se navega desde otra página.
+    useEffect(() => {
+        if (location.pathname !== "/" || !location.hash) {
+            return;
+        }
+
+        const sectionId = location.hash.substring(1);
+
+        const frame = window.requestAnimationFrame(() => {
+            document.getElementById(sectionId)?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [location.pathname, location.hash]);
+
+    // Volver al inicio de la página.
+    function handleHomeClick() {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Desplazarse a una sección si ya estamos en Inicio.
+    function handleSectionClick(sectionId) {
+        if (location.pathname === "/") {
+            window.requestAnimationFrame(() => {
+                document.getElementById(sectionId)?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+        }
+    }
+
     return (
         <footer className="footer">
 
@@ -26,20 +69,41 @@ function Footer() {
 
                     <h3>Explorar</h3>
 
-                    <a href="#inicio">Inicio</a>
-                    <a href="#catalogo">Catálogo</a>
-                    <a href="#ofertas">Ofertas</a>
+                    <Link
+                        to="/"
+                        onClick={handleHomeClick}
+                    >
+                        Inicio
+                    </Link>
+
+                    <Link to="/productos">
+                        Catálogo
+                    </Link>
 
                 </div>
 
-                {/* INFORMACIÓN */}
+                {/* SECCIONES DE CAPYGAMES */}
                 <div className="footer-column">
 
                     <h3>CapyGames</h3>
 
-                    <a href="#productos">Videojuegos</a>
-                    <a href="#categorias">Categorías</a>
-                    <a href="#destacados">Juegos destacados</a>
+                    <Link to="/productos">
+                        Videojuegos
+                    </Link>
+
+                    <Link
+                        to="/#categorias"
+                        onClick={() => handleSectionClick("categorias")}
+                    >
+                        Categorías
+                    </Link>
+
+                    <Link
+                        to="/#destacados"
+                        onClick={() => handleSectionClick("destacados")}
+                    >
+                        Juegos destacados
+                    </Link>
 
                 </div>
 
