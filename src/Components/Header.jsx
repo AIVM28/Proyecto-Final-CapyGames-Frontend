@@ -1,11 +1,28 @@
-import { Link, NavLink, useNavigate } from "react-router";
+
+import { useEffect, useState } from "react";
+
+import {
+    Link,
+    NavLink,
+    useNavigate,
+    useSearchParams
+} from "react-router";
+
 import { useAuth } from "../context/AuthContext";
+
 import "../Styles/Header.css";
 
 function Header() {
-    const { user, isAuthenticated, isAdmin, logout } = useAuth();
-    const navigate = useNavigate();
 
+    // AUTENTICACIÓN
+    const { user, isAuthenticated, isAdmin, logout } = useAuth();
+
+    // NAVEGACIÓN Y BÚSQUEDA
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const [busqueda, setBusqueda] = useState("");
+
+    // NOMBRE DEL USUARIO
     const nombre =
         user?.nombre ||
         user?.Nombre ||
@@ -13,16 +30,37 @@ function Header() {
         user?.Name ||
         "Usuario";
 
+    // SINCRONIZAR BUSCADOR CON LA URL
+    useEffect(() => {
+        setBusqueda(searchParams.get("buscar") || "");
+    }, [searchParams]);
+
+    // CERRAR SESIÓN
     function handleLogout() {
         logout();
         navigate("/");
     }
 
+    // BUSCAR VIDEOJUEGOS
+    function handleSearch(e) {
+        e.preventDefault();
+
+        const termino = busqueda.trim();
+
+        if (termino) {
+            navigate(`/productos?buscar=${encodeURIComponent(termino)}`);
+        } else {
+            navigate("/productos");
+        }
+    }
+
     return (
+
         <header className="header">
+
             <div className="header-container">
 
-                {/* LOGO */}
+                {/* LOGOTIPO */}
                 <Link to="/" className="logo">
                     <span className="logo-capy">CAPY</span>
                     <span className="logo-games">GAMES</span>
@@ -30,6 +68,7 @@ function Header() {
 
                 {/* NAVEGACIÓN */}
                 <nav className="nav-menu">
+
                     <NavLink
                         to="/"
                         end
@@ -58,21 +97,41 @@ function Header() {
                             Administración
                         </Link>
                     )}
+
                 </nav>
 
                 {/* ACCIONES */}
                 <div className="header-actions">
 
-                    <div className="search-box">
-                        <span className="search-icon">⌕</span>
+                    {/* BUSCADOR */}
+                    <form
+                        className="search-box"
+                        onSubmit={handleSearch}
+                    >
+
+                        <button
+                            type="submit"
+                            className="search-icon search-submit"
+                            aria-label="Buscar videojuegos"
+                        >
+                            ⌕
+                        </button>
 
                         <input
                             type="text"
                             placeholder="Buscar videojuegos..."
+                            value={busqueda}
+                            onChange={(e) =>
+                                setBusqueda(e.target.value)
+                            }
+                            aria-label="Buscar videojuegos"
                         />
-                    </div>
 
+                    </form>
+
+                    {/* USUARIO */}
                     {isAuthenticated ? (
+
                         <>
                             <Link
                                 to="/perfil"
@@ -95,7 +154,9 @@ function Header() {
                                 ↪
                             </button>
                         </>
+
                     ) : (
+
                         <Link
                             to="/login"
                             className="header-button user-button"
@@ -103,8 +164,10 @@ function Header() {
                         >
                             ♙
                         </Link>
+
                     )}
 
+                    {/* CARRITO */}
                     <Link
                         to="/carrito"
                         className="header-button cart-button"
@@ -116,8 +179,11 @@ function Header() {
                 </div>
 
             </div>
+
         </header>
+
     );
 }
 
 export default Header;
+

@@ -1,0 +1,113 @@
+
+/* CONTENEDOR GENERAL */
+
+.carousel-container {
+    position: relative;
+    width: 100%;
+}
+
+/* CARRUSEL */
+
+.carousel-track {
+    display: flex;
+    gap: 20px;
+
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+
+    scrollbar-width: none;
+    padding: 2px 1px;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+/* TARJETAS */
+
+.carousel-item {
+    flex: 0 0 calc((100% - 40px) / 3);
+    min-width: 0;
+
+    scroll-snap-align: start;
+}
+
+/* FLECHAS */
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+
+    z-index: 2;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #8B5CF6;
+    border: 1px solid #A78BFA;
+    border-radius: 50%;
+
+    color: #FFFFFF;
+    font-size: 28px;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.carousel-arrow:hover {
+    background-color: #7C3AED;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.carousel-arrow-left {
+    left: -18px;
+}
+
+.carousel-arrow-right {
+    right: -18px;
+}
+
+/* SIN PRODUCTOS */
+
+.carousel-empty {
+    color: #B8B8C5;
+    padding: 30px 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+
+    .carousel-item {
+        flex: 0 0 calc((100% - 20px) / 2);
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .carousel-item {
+        flex: 0 0 100%;
+    }
+
+    .carousel-arrow {
+        width: 36px;
+        height: 36px;
+    }
+
+    .carousel-arrow-left {
+        left: 5px;
+    }
+
+    .carousel-arrow-right {
+        right: 5px;
+    }
+
+}
