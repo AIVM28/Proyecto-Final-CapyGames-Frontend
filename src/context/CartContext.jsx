@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useCallback,
@@ -34,84 +33,113 @@ export function CartProvider({ children }) {
 
         try {
             const respuesta = await carritoService.obtener();
-
             setCarrito(respuesta);
-
             return respuesta;
-
         } catch (err) {
             setError(err.message || "No se pudo obtener el carrito.");
             throw err;
-
         } finally {
             setLoading(false);
         }
     }, []);
 
-    // Agregar un producto al carrito.
-    const agregarProducto = useCallback(async (productoId, cantidad = 1) => {
+    // Agregar producto. Recibe el objeto para validar actividad y stock antes de llamar a la API.
+    const agregarProducto = useCallback(async (producto, cantidad = 1) => {
+        if (!producto || !Number.isInteger(Number(producto.id)) || Number(producto.id) <= 0) {
+            throw new Error("No se recibió un producto válido.");
+        }
+
+        if (producto.activo !== true) {
+            throw new Error("Este producto no está disponible.");
+        }
+
+        const stock = Number(producto.stock);
+
+        if (!Number.isFinite(stock) || stock <= 0) {
+            throw new Error("Este producto está agotado.");
+        }
+
+        if (!Number.isInteger(cantidad) || cantidad <= 0) {
+            throw new Error("La cantidad debe ser mayor a cero.");
+        }
+
+        const itemExistente = (carrito?.items || []).find(
+            (item) => Number(item.productoId) === Number(producto.id)
+        );
+
+        const cantidadExistente = Number(itemExistente?.cantidad || 0);
+
+        if (cantidadExistente + cantidad > stock) {
+            throw new Error("La cantidad solicitada supera el stock disponible.");
+        }
+
         setUpdating(true);
         setError(null);
 
         try {
             const respuesta = await carritoService.agregarItem(
-                productoId,
+                producto.id,
                 cantidad
             );
 
             setCarrito(respuesta);
-
             return respuesta;
-
         } catch (err) {
             setError(err.message || "No se pudo agregar el producto.");
             throw err;
-
         } finally {
             setUpdating(false);
         }
-    }, []);
+    }, [carrito]);
 
-    // Actualizar la cantidad de un artículo.
+    // Actualizar cantidad. También se comprueba localmente, pero el backend vuelve a validar.
     const actualizarCantidad = useCallback(async (itemId, cantidad) => {
+        if (!Number.isInteger(cantidad) || cantidad <= 0) {
+            throw new Error("La cantidad debe ser mayor a cero.");
+        }
+
+        const item = (carrito?.items || []).find(
+            (actual) => Number(actual.id) === Number(itemId)
+        );
+
+        if (item) {
+            const stock = Number(item.stockDisponible);
+
+            if (item.productoActivo !== true || stock <= 0) {
+                throw new Error("Este producto ya no está disponible.");
+            }
+
+            if (cantidad > stock) {
+                throw new Error("La cantidad solicitada supera el stock disponible.");
+            }
+        }
+
         setUpdating(true);
         setError(null);
 
         try {
-            const respuesta = await carritoService.actualizarItem(
-                itemId,
-                cantidad
-            );
-
+            const respuesta = await carritoService.actualizarItem(itemId, cantidad);
             setCarrito(respuesta);
-
             return respuesta;
-
         } catch (err) {
             setError(err.message || "No se pudo actualizar la cantidad.");
             throw err;
-
         } finally {
             setUpdating(false);
         }
-    }, []);
+    }, [carrito]);
 
-    // Eliminar un artículo del carrito.
+    // Eliminar artículo del carrito.
     const eliminarProducto = useCallback(async (itemId) => {
         setUpdating(true);
         setError(null);
 
         try {
             await carritoService.eliminarItem(itemId);
-
-            // El DELETE devuelve 204 No Content.
-            // Por eso volvemos a consultar el carrito.
             return await obtenerCarrito();
-
         } catch (err) {
             setError(err.message || "No se pudo eliminar el producto.");
             throw err;
-
         } finally {
             setUpdating(false);
         }
@@ -119,21 +147,16 @@ export function CartProvider({ children }) {
 
     // Cargar el carrito cuando existe una sesión de cliente.
     useEffect(() => {
-
         if (loadingSession) return;
 
-       if (!isAuthenticated || isAdmin) {
-            /* eslint-disable react-hooks/set-state-in-effect */
+        if (!isAuthenticated || isAdmin) {
             setCarrito(null);
             setError(null);
             setLoading(false);
-            /* eslint-enable react-hooks/set-state-in-effect */
-
             return;
         }
 
         obtenerCarrito().catch(() => {});
-
     }, [
         token,
         isAuthenticated,
@@ -142,10 +165,9 @@ export function CartProvider({ children }) {
         obtenerCarrito
     ]);
 
-    // Calcular las unidades totales del carrito.
     const itemCount = useMemo(() => {
         return (carrito?.items || []).reduce(
-            (total, item) => total + item.cantidad,
+            (total, item) => total + Number(item.cantidad || 0),
             0
         );
     }, [carrito]);
@@ -153,17 +175,13 @@ export function CartProvider({ children }) {
     const value = {
         carrito,
         items: carrito?.items || [],
-
         itemCount,
-
         subtotal: carrito?.subtotal ?? 0,
         costoEnvio: carrito?.costoEnvio ?? 0,
         total: carrito?.total ?? 0,
-
         loading,
         updating,
         error,
-
         obtenerCarrito,
         agregarProducto,
         actualizarCantidad,
@@ -177,16 +195,13 @@ export function CartProvider({ children }) {
     );
 }
 
-// Hook para consumir el carrito desde cualquier componente.
-// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
     const context = useContext(CartContext);
 
     if (!context) {
-        throw new Error(
-            "useCart debe utilizarse dentro de CartProvider."
-        );
+        throw new Error("useCart debe utilizarse dentro de CartProvider.");
     }
 
     return context;
 }
+
