@@ -25,10 +25,13 @@ function AdminCategoryForm() {
             try {
                 setLoading(true);
 
-                const response = await categoryService.obtenerPorId(id);
-                const category =
-                    response?.data || response?.categoria || response;
+                const category = await categoryService.obtenerPorId(id);
 
+                if (!category) {
+                    throw new Error(
+                        "No se encontró la categoría o está inactiva."
+                    );
+                }
                 setForm({
                     nombre: category.nombre || "",
                     descripcion: category.descripcion || "",

@@ -6,7 +6,7 @@ import CategoryCard from "../Components/CategoryCard";
 import Carousel from "../Components/Carousel";
 
 import productService from "../services/productService";
-import categoriaService from "../services/categoriaService";
+import categoryService from "../services/categoryService";
 
 import "../Styles/Home.css";
 
@@ -42,7 +42,7 @@ function Home() {
             const [resultadoProductos, resultadoCategorias] =
                 await Promise.allSettled([
                     productService.obtenerTodos(),
-                    categoriaService.obtenerTodas()
+                    categoryService.obtenerTodas()
                 ]);
 
             // Evitar actualizar un componente desmontado

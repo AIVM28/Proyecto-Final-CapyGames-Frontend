@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import categoriaService from "../services/categoryService";
+import categoryService from "../services/categoryService";
 import "../Styles/AdminCategories.css";
 
 function AdminCategories() {
@@ -16,7 +16,7 @@ function AdminCategories() {
             setLoading(true);
             setError("");
 
-            const response = await categoriaService.obtenerTodas();
+            const response = await categoryService.obtenerTodas();
 
             const data = Array.isArray(response)
                 ? response
@@ -70,7 +70,7 @@ function AdminCategories() {
         if (!confirmed) return;
 
         try {
-            await categoriaService.desactivar(category.id);
+            await categoryService.desactivar(category.id);
             await loadCategories();
         } catch (err) {
             window.alert(
