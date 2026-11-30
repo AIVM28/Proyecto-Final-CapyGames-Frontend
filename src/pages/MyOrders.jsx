@@ -2,22 +2,81 @@
 import { useCallback, useEffect, useState } from "react";
 
 import pedidoService from "../services/pedidoService";
+import { useToast } from "../context/ToastContext";
 
 import "../Styles/MyOrders.css";
 
+function formatCurrency(amount) {
+    return new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN",
+    }).format(Number(amount) || 0);
+}
+
+function formatDate(value) {
+    if (!value) return "Fecha no disponible";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Fecha no disponible";
+    }
+
+    return date.toLocaleDateString("es-MX", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+    });
+}
+
+function formatFolio(folio) {
+    if (folio === null || folio === undefined) {
+        return "Sin folio";
+    }
+
+    const value = String(folio);
+
+    return value.startsWith("CG-")
+        ? value
+        : `CG-${value.padStart(4, "0")}`;
+}
+
+function normalizeStatus(status) {
+    const normalized = String(status ?? "pendiente")
+        .trim()
+        .toLowerCase();
+
+    const aliases = {
+        pending: "pendiente",
+        paid: "pagado",
+        sent: "enviado",
+        shipped: "enviado",
+        delivered: "entregado",
+        cancelled: "cancelado",
+        canceled: "cancelado",
+    };
+
+    return aliases[normalized] || normalized;
+}
+
+function getValue(object, camel, pascal, fallback = null) {
+    return object?.[camel] ?? object?.[pascal] ?? fallback;
+}
+
 function MyOrders() {
+    const { showToast } = useToast();
+
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [actionError, setActionError] = useState("");
-    const [feedback, setFeedback] = useState("");
 
-    const [cancellingId, setCancellingId] = useState(null);
-    const [detailLoadingId, setDetailLoadingId] = useState(null);
     const [expandedOrderId, setExpandedOrderId] = useState(null);
+    const [detailLoadingId, setDetailLoadingId] = useState(null);
     const [orderDetails, setOrderDetails] = useState({});
 
-    // Obtener historial de pedidos desde la API.
+    const [cancellingId, setCancellingId] = useState(null);
+
+    // Consultar el historial de pedidos.
     const loadOrders = useCallback(async () => {
         try {
             setLoading(true);
@@ -38,8 +97,10 @@ function MyOrders() {
 
             setOrders(data);
         } catch (err) {
+            console.error("Error al consultar pedidos:", err);
+
             setError(
-                err.message || "No se pudieron cargar tus pedidos."
+                err.message || "No se pudieron consultar tus pedidos."
             );
         } finally {
             setLoading(false);
@@ -52,10 +113,6 @@ function MyOrders() {
         loadOrders();
     }, [loadOrders]);
 
-    // Obtener propiedades considerando los nombres JSON habituales.
-    const getValue = (object, camel, pascal, fallback = null) =>
-        object?.[camel] ?? object?.[pascal] ?? fallback;
-
     const getOrderId = (order) =>
         getValue(order, "id", "Id");
 
@@ -63,50 +120,10 @@ function MyOrders() {
         getValue(order, "folio", "Folio") ?? getOrderId(order);
 
     const getStatus = (order) =>
-        String(
-            getValue(order, "estado", "Estado", "Pendiente")
-        ).trim();
-
-    const normalizeStatus = (status) => {
-        const normalized = String(status).trim().toLowerCase();
-
-        const aliases = {
-            pending: "pendiente",
-            paid: "pagado",
-            sent: "enviado",
-            shipped: "enviado",
-            delivered: "entregado",
-            cancelled: "cancelado",
-            canceled: "cancelado",
-        };
-
-        return aliases[normalized] || normalized;
-    };
+        getValue(order, "estado", "Estado", "Pendiente");
 
     const getDetails = (order) =>
         getValue(order, "detalles", "Detalles", []) || [];
-
-    const formatCurrency = (amount) =>
-        new Intl.NumberFormat("es-MX", {
-            style: "currency",
-            currency: "MXN",
-        }).format(Number(amount) || 0);
-
-    const formatDate = (date) => {
-        if (!date) return "Sin fecha";
-
-        const parsedDate = new Date(date);
-
-        if (Number.isNaN(parsedDate.getTime())) {
-            return "Sin fecha";
-        }
-
-        return parsedDate.toLocaleDateString("es-MX", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        });
-    };
 
     // Consultar el detalle individual de un pedido.
     const handleViewDetails = async (order) => {
@@ -119,7 +136,7 @@ function MyOrders() {
             return;
         }
 
-        // Evitar volver a consultar un detalle ya cargado.
+        // Reutilizar el detalle si ya fue consultado.
         if (orderDetails[id]) {
             setExpandedOrderId(id);
             return;
@@ -127,7 +144,6 @@ function MyOrders() {
 
         try {
             setDetailLoadingId(id);
-            setActionError("");
 
             const response = await pedidoService.obtenerPorId(id);
 
@@ -143,65 +159,77 @@ function MyOrders() {
 
             setExpandedOrderId(id);
         } catch (err) {
-            setActionError(
-                err.message || "No se pudo consultar el detalle del pedido."
+            console.error("Error al consultar detalle:", err);
+
+            showToast(
+                err.message || "No se pudo consultar el detalle del pedido.",
+                "error"
             );
         } finally {
             setDetailLoadingId(null);
         }
     };
 
-    // Cancelar únicamente pedidos pendientes.
+    // Cancelar un pedido pendiente.
     const handleCancelOrder = async (order) => {
         const id = getOrderId(order);
-        const status = normalizeStatus(getStatus(order));
 
-        if (id == null || status !== "pendiente") {
+        if (
+            id == null ||
+            normalizeStatus(getStatus(order)) !== "pendiente"
+        ) {
             return;
         }
 
         const confirmed = window.confirm(
-            `¿Deseas cancelar el pedido #${getFolio(order)}?`
+            `¿Deseas cancelar el pedido ${formatFolio(getFolio(order))}?`
         );
 
         if (!confirmed) return;
 
         try {
             setCancellingId(id);
-            setActionError("");
-            setFeedback("");
 
             await pedidoService.cancelar(id);
 
-            setFeedback(
-                `El pedido #${getFolio(order)} se canceló correctamente.`
+            showToast(
+                "El pedido se canceló correctamente.",
+                "success"
             );
 
-            // Actualizar el historial con la respuesta de la API.
-            setOrders((previous) =>
-                previous.map((item) =>
-                    String(getOrderId(item)) === String(id)
-                        ? { ...item, estado: "Cancelado" }
-                        : item
-                )
-            );
-
-            // Actualizar el detalle si ya estaba abierto.
+            // Actualizar el historial desde la API.
             setOrderDetails((previous) => {
-                if (!previous[id]) return previous;
-
-                return {
-                    ...previous,
-                    [id]: {
-                        ...previous[id],
-                        estado: "Cancelado",
-                    },
-                };
+                const updated = { ...previous };
+                delete updated[id];
+                return updated;
             });
+
+            await loadOrders();
+
         } catch (err) {
-            setActionError(
-                err.message || "No se pudo cancelar el pedido."
-            );
+            console.error("Error al cancelar pedido:", err);
+
+            if (err.status === 409) {
+                showToast(
+                    err.message || "Este pedido ya no puede cancelarse.",
+                    "warning"
+                );
+            } else if (err.status === 404) {
+                showToast(
+                    "No se encontró el pedido seleccionado.",
+                    "error"
+                );
+            } else if (err.status === 401 || err.status === 403) {
+                showToast(
+                    "No tienes autorización para cancelar este pedido.",
+                    "error"
+                );
+            } else {
+                showToast(
+                    err.message || "No se pudo cancelar el pedido.",
+                    "error"
+                );
+            }
         } finally {
             setCancellingId(null);
         }
@@ -223,33 +251,23 @@ function MyOrders() {
                 </p>
             </div>
 
-            {/* MENSAJES */}
-            {feedback && (
-                <div className="orders-feedback" role="status">
-                    {feedback}
-                </div>
-            )}
-
-            {actionError && (
-                <div className="orders-error" role="alert">
-                    {actionError}
-                </div>
-            )}
-
-            {/* CARGANDO */}
+            {/* CARGA */}
             {loading && (
-                <div className="orders-message">
-                    Cargando tus pedidos...
-                </div>
+                <p className="orders-message">
+                    Consultando tus pedidos...
+                </p>
             )}
 
-            {/* ERROR DE CONSULTA */}
+            {/* ERROR */}
             {!loading && error && (
-                <div className="orders-error" role="alert">
+                <div className="orders-message orders-error">
                     <p>{error}</p>
 
-                    <button type="button" onClick={loadOrders}>
-                        Reintentar
+                    <button
+                        type="button"
+                        onClick={loadOrders}
+                    >
+                        REINTENTAR
                     </button>
                 </div>
             )}
@@ -273,8 +291,7 @@ function MyOrders() {
                         const id = getOrderId(order);
                         const folio = getFolio(order);
                         const status = getStatus(order);
-                        const normalizedStatus =
-                            normalizeStatus(status);
+                        const normalizedStatus = normalizeStatus(status);
 
                         const detalles = getDetails(order);
 
@@ -282,6 +299,7 @@ function MyOrders() {
                             String(expandedOrderId) === String(id);
 
                         const detail = orderDetails[id];
+
                         const displayedDetails = detail
                             ? getDetails(detail)
                             : detalles;
@@ -292,6 +310,15 @@ function MyOrders() {
                         const isLoadingDetail =
                             String(detailLoadingId) === String(id);
 
+                        const totalProducts = detalles.reduce(
+                            (total, item) =>
+                                total +
+                                Number(
+                                    getValue(item, "cantidad", "Cantidad", 0)
+                                ),
+                            0
+                        );
+
                         return (
                             <article
                                 className="order-card"
@@ -301,7 +328,9 @@ function MyOrders() {
                                 {/* ENCABEZADO DEL PEDIDO */}
                                 <div className="order-header">
                                     <div>
-                                        <h2>Pedido #{folio}</h2>
+                                        <h2>
+                                            Pedido #{formatFolio(folio)}
+                                        </h2>
 
                                         <p>
                                             Fecha:{" "}
@@ -342,7 +371,7 @@ function MyOrders() {
                                         <span>Productos</span>
 
                                         <strong>
-                                            {detalles.length}
+                                            {totalProducts}
                                         </strong>
                                     </div>
 
@@ -369,135 +398,133 @@ function MyOrders() {
 
                                         <h3>Productos del pedido</h3>
 
-                                        {displayedDetails.length === 0 ? (
+                                        {isLoadingDetail ? (
                                             <p>
-                                                No hay detalles disponibles.
+                                                Consultando detalle...
                                             </p>
-                                        ) : (
-                                            displayedDetails.map(
-                                                (item, index) => {
-                                                    const productId =
-                                                        getValue(
-                                                            item,
-                                                            "productoId",
-                                                            "ProductoId"
-                                                        );
-
-                                                    const name =
-                                                        getValue(
-                                                            item,
-                                                            "nombreProducto",
-                                                            "NombreProducto",
-                                                            "Producto"
-                                                        );
-
-                                                    const quantity =
-                                                        getValue(
-                                                            item,
-                                                            "cantidad",
-                                                            "Cantidad",
-                                                            0
-                                                        );
-
-                                                    const subtotal =
-                                                        getValue(
-                                                            item,
-                                                            "subtotal",
-                                                            "Subtotal",
-                                                            0
-                                                        );
-
-                                                    const price =
-                                                        getValue(
-                                                            item,
-                                                            "precioUnitario",
-                                                            "PrecioUnitario",
-                                                            0
-                                                        );
-
-                                                    return (
+                                        ) : displayedDetails.length > 0 ? (
+                                            <>
+                                                {displayedDetails.map(
+                                                    (item, index) => (
                                                         <div
                                                             className="order-product"
                                                             key={
-                                                                productId ??
-                                                                index
+                                                                getValue(
+                                                                    item,
+                                                                    "productoId",
+                                                                    "ProductoId"
+                                                                ) ?? index
                                                             }
                                                         >
                                                             <div>
                                                                 <strong>
-                                                                    {name}
+                                                                    {getValue(
+                                                                        item,
+                                                                        "nombreProducto",
+                                                                        "NombreProducto",
+                                                                        "Producto"
+                                                                    )}
                                                                 </strong>
 
                                                                 <p>
                                                                     Cantidad:{" "}
-                                                                    {quantity}
-                                                                    {" · "}
+                                                                    {getValue(
+                                                                        item,
+                                                                        "cantidad",
+                                                                        "Cantidad",
+                                                                        0
+                                                                    )}
+                                                                </p>
+
+                                                                <p>
                                                                     Precio unitario:{" "}
                                                                     {formatCurrency(
-                                                                        price
+                                                                        getValue(
+                                                                            item,
+                                                                            "precioUnitario",
+                                                                            "PrecioUnitario",
+                                                                            0
+                                                                        )
                                                                     )}
                                                                 </p>
                                                             </div>
 
                                                             <span>
                                                                 {formatCurrency(
-                                                                    subtotal
+                                                                    getValue(
+                                                                        item,
+                                                                        "subtotal",
+                                                                        "Subtotal",
+                                                                        0
+                                                                    )
                                                                 )}
                                                             </span>
                                                         </div>
-                                                    );
-                                                }
-                                            )
+                                                    )
+                                                )}
+
+                                                <div className="order-breakdown">
+                                                    <div>
+                                                        <span>Subtotal</span>
+
+                                                        <strong>
+                                                            {formatCurrency(
+                                                                getValue(
+                                                                    detail || order,
+                                                                    "subtotal",
+                                                                    "Subtotal",
+                                                                    0
+                                                                )
+                                                            )}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div>
+                                                        <span>Costo de envío</span>
+
+                                                        <strong>
+                                                            {Number(
+                                                                getValue(
+                                                                    detail || order,
+                                                                    "costoEnvio",
+                                                                    "CostoEnvio",
+                                                                    0
+                                                                )
+                                                            ) === 0
+                                                                ? "Gratis"
+                                                                : formatCurrency(
+                                                                    getValue(
+                                                                        detail || order,
+                                                                        "costoEnvio",
+                                                                        "CostoEnvio",
+                                                                        0
+                                                                    )
+                                                                )}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="order-breakdown-total">
+                                                        <span>Total</span>
+
+                                                        <strong>
+                                                            {formatCurrency(
+                                                                getValue(
+                                                                    detail || order,
+                                                                    "total",
+                                                                    "Total",
+                                                                    0
+                                                                )
+                                                            )}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <p>
+                                                No hay detalles disponibles.
+                                            </p>
                                         )}
 
-                                        <div className="order-breakdown">
-
-                                            <div>
-                                                <span>Subtotal</span>
-
-                                                <strong>
-                                                    {formatCurrency(
-                                                        getValue(
-                                                            order,
-                                                            "subtotal",
-                                                            "Subtotal",
-                                                            0
-                                                        )
-                                                    )}
-                                                </strong>
-                                            </div>
-
-                                            <div>
-                                                <span>Envío</span>
-
-                                                <strong>
-                                                    {formatCurrency(
-                                                        getValue(
-                                                            order,
-                                                            "costoEnvio",
-                                                            "CostoEnvio",
-                                                            0
-                                                        )
-                                                    )}
-                                                </strong>
-                                            </div>
-
-                                            <div className="order-breakdown-total">
-                                                <span>Total</span>
-
-                                                <strong>
-                                                    {formatCurrency(
-                                                        getValue(
-                                                            order,
-                                                            "total",
-                                                            "Total",
-                                                            0
-                                                        )
-                                                    )}
-                                                </strong>
-                                            </div>
-
-                                        </div>
                                     </div>
                                 )}
 
