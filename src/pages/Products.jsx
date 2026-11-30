@@ -1,10 +1,11 @@
 
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import ProductCard from "../Components/ProductCard";
 
-import categories from "../data/categorias";
-import products from "../data/products";
+import productService from "../services/productService";
+import categoriaService from "../services/categoriaService";
 
 import "../Styles/Products.css";
 
@@ -13,20 +14,138 @@ function Products() {
     // PARÁMETROS DE BÚSQUEDA Y FILTRADO
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // OBTENER BÚSQUEDA DESDE LA URL
     const busqueda = searchParams.get("buscar") || "";
+    const categoriaParametro = searchParams.get("categoriaId") || "";
 
-    // OBTENER CATEGORÍA DESDE LA URL
-    const categoriaParametro = searchParams.get("categoriaId");
+    const categoriaSeleccionada = categoriaParametro || "todas";
 
-    // COMPROBAR SI LA CATEGORÍA EXISTE
-    const categoriaValida = categories.some(
-        (category) => String(category.id) === categoriaParametro
-    );
 
-    const categoriaSeleccionada = categoriaValida
-        ? categoriaParametro
-        : "todas";
+    // ESTADOS DE PRODUCTOS
+    const [productos, setProductos] = useState([]);
+    const [cargandoProductos, setCargandoProductos] = useState(true);
+    const [errorProductos, setErrorProductos] = useState("");
+    const [intentoProductos, setIntentoProductos] = useState(0);
+
+
+    // ESTADOS DE CATEGORÍAS
+    const [categorias, setCategorias] = useState([]);
+    const [cargandoCategorias, setCargandoCategorias] = useState(true);
+    const [errorCategorias, setErrorCategorias] = useState("");
+    const [intentoCategorias, setIntentoCategorias] = useState(0);
+
+
+    // CONSULTAR CATEGORÍAS
+    useEffect(() => {
+
+        let vigente = true;
+
+        async function cargarCategorias() {
+
+            setCargandoCategorias(true);
+            setErrorCategorias("");
+
+            try {
+
+                const respuesta = await categoriaService.obtenerTodas();
+
+                if (!Array.isArray(respuesta)) {
+                    throw new Error("La API devolvió un formato de categorías inválido.");
+                }
+
+                if (vigente) {
+                    setCategorias(
+                        respuesta.filter((categoria) => categoria.activa !== false)
+                    );
+                }
+
+            } catch (error) {
+
+                if (vigente) {
+                    setErrorCategorias(
+                        error.message || "No fue posible cargar las categorías."
+                    );
+                }
+
+            } finally {
+
+                if (vigente) {
+                    setCargandoCategorias(false);
+                }
+
+            }
+
+        }
+
+        cargarCategorias();
+
+        return () => {
+            vigente = false;
+        };
+
+    }, [intentoCategorias]);
+
+
+    // CONSULTAR PRODUCTOS
+    useEffect(() => {
+
+        let vigente = true;
+
+        async function cargarProductos() {
+
+            setCargandoProductos(true);
+            setErrorProductos("");
+
+            try {
+
+                const respuesta = await productService.obtenerTodos({
+                    categoriaId: categoriaParametro || undefined,
+                    buscar: busqueda
+                });
+
+                if (!Array.isArray(respuesta)) {
+                    throw new Error("La API devolvió un formato de productos inválido.");
+                }
+
+                if (vigente) {
+
+                    // Evitar mostrar productos inactivos
+                    setProductos(
+                        respuesta.filter((producto) => producto.activo)
+                    );
+
+                }
+
+            } catch (error) {
+
+                if (vigente) {
+                    setErrorProductos(
+                        error.message || "No fue posible cargar los productos."
+                    );
+                }
+
+            } finally {
+
+                if (vigente) {
+                    setCargandoProductos(false);
+                }
+
+            }
+
+        }
+
+        // Esperar 300 ms cuando hay una búsqueda escrita
+        const tiempoEspera = busqueda ? 300 : 0;
+
+        const temporizador = setTimeout(() => {
+            cargarProductos();
+        }, tiempoEspera);
+
+        return () => {
+            vigente = false;
+            clearTimeout(temporizador);
+        };
+
+    }, [categoriaParametro, busqueda, intentoProductos]);
 
 
     // ACTUALIZAR BÚSQUEDA
@@ -34,13 +153,12 @@ function Products() {
 
         const nuevosParametros = new URLSearchParams(searchParams);
 
-        if (nuevaBusqueda !== "") {
+        if (nuevaBusqueda.trim()) {
             nuevosParametros.set("buscar", nuevaBusqueda);
         } else {
             nuevosParametros.delete("buscar");
         }
 
-        // Replace evita crear una entrada del historial por cada tecla
         setSearchParams(nuevosParametros, { replace: true });
 
     }
@@ -82,38 +200,14 @@ function Products() {
     }
 
 
-    // PRODUCTOS ACTIVOS Y FILTRADOS
-    const productosFiltrados = products.filter((product) => {
-
-        // Solo mostramos productos activos
-        const productoActivo = product.activo;
-
-        // Comprobar coincidencia por nombre
-        const coincideBusqueda = product.nombre
-            .toLowerCase()
-            .includes(busqueda.trim().toLowerCase());
-
-        // Comprobar coincidencia por categoría
-        const coincideCategoria =
-            categoriaSeleccionada === "todas" ||
-            String(product.categoriaId) === categoriaSeleccionada;
-
-        return (
-            productoActivo &&
-            coincideBusqueda &&
-            coincideCategoria
-        );
-
-    });
-
-
-    // OBTENER EL NOMBRE DE LA CATEGORÍA
-    const nombreCategoria = categories.find(
+    // NOMBRE DE LA CATEGORÍA SELECCIONADA
+    const nombreCategoria = categorias.find(
         (category) => String(category.id) === categoriaSeleccionada
     )?.nombre;
 
 
     return (
+
         <main className="catalog-page">
 
             {/* ENCABEZADO */}
@@ -180,24 +274,45 @@ function Products() {
                         Todas
                     </button>
 
-                    {categories.map((category) => (
+
+                    {cargandoCategorias ? (
+
+                        <span className="catalog-category-message">
+                            Cargando categorías...
+                        </span>
+
+                    ) : errorCategorias ? (
 
                         <button
                             type="button"
-                            key={category.id}
-                            className={
-                                categoriaSeleccionada === String(category.id)
-                                    ? "category-filter active"
-                                    : "category-filter"
-                            }
-                            onClick={() =>
-                                seleccionarCategoria(String(category.id))
-                            }
+                            className="catalog-retry-button"
+                            onClick={() => setIntentoCategorias((n) => n + 1)}
                         >
-                            {category.nombre}
+                            Error al cargar categorías · Reintentar
                         </button>
 
-                    ))}
+                    ) : (
+
+                        categorias.map((category) => (
+
+                            <button
+                                type="button"
+                                key={category.id}
+                                className={
+                                    categoriaSeleccionada === String(category.id)
+                                        ? "category-filter active"
+                                        : "category-filter"
+                                }
+                                onClick={() =>
+                                    seleccionarCategoria(String(category.id))
+                                }
+                            >
+                                {category.nombre}
+                            </button>
+
+                        ))
+
+                    )}
 
                 </div>
 
@@ -224,22 +339,56 @@ function Products() {
                 <div className="catalog-results-heading">
 
                     <h2>
-                        {nombreCategoria || "Todos los videojuegos"}
+                        {categoriaSeleccionada === "todas"
+                            ? "Todos los videojuegos"
+                            : nombreCategoria || "Categoría seleccionada"
+                        }
                     </h2>
 
                     <p>
-                        {productosFiltrados.length} productos encontrados
+                        {cargandoProductos
+                            ? "Cargando productos..."
+                            : errorProductos
+                                ? "No se pudieron cargar los productos"
+                                : `${productos.length} productos encontrados`
+                        }
                     </p>
 
                 </div>
 
 
-                {/* PRODUCTOS FILTRADOS */}
-                {productosFiltrados.length > 0 ? (
+                {/* ESTADO DE CARGA */}
+                {cargandoProductos ? (
 
+                    <div className="catalog-empty">
+                        <h3>Cargando videojuegos...</h3>
+                        <p>Estamos consultando nuestro catálogo.</p>
+                    </div>
+
+                ) : errorProductos ? (
+
+                    /* ESTADO DE ERROR */
+                    <div className="catalog-empty">
+
+                        <h3>No pudimos cargar los videojuegos</h3>
+
+                        <p>{errorProductos}</p>
+
+                        <button
+                            type="button"
+                            onClick={() => setIntentoProductos((n) => n + 1)}
+                        >
+                            REINTENTAR
+                        </button>
+
+                    </div>
+
+                ) : productos.length > 0 ? (
+
+                    /* PRODUCTOS */
                     <div className="products-grid">
 
-                        {productosFiltrados.map((product) => (
+                        {productos.map((product) => (
 
                             <ProductCard
                                 key={product.id}
@@ -252,7 +401,7 @@ function Products() {
 
                 ) : (
 
-                    /* SIN RESULTADOS */
+                    /* CATÁLOGO VACÍO */
                     <div className="catalog-empty">
 
                         <h3>No encontramos videojuegos</h3>
@@ -276,9 +425,12 @@ function Products() {
             </section>
 
         </main>
+
     );
+
 }
 
 export default Products;
+
 
 

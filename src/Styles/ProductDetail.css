@@ -200,3 +200,24 @@
 .detail-not-found a:hover {
     color: #FFFFFF;
 }
+
+/* BOTÓN DE REINTENTO */
+
+.detail-retry-button {
+    padding: 12px 20px;
+
+    background-color: #8B5CF6;
+    border: none;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.detail-retry-button:hover {
+    background-color: #7C3AED;
+}
