@@ -1,9 +1,6 @@
-
 import { apiRequest } from "./api";
 
 const productService = {
-    // Obtener todos los productos activos.
-    // Permite filtrar por categoría y buscar por nombre.
     obtenerTodos({ categoriaId, buscar } = {}) {
         const params = new URLSearchParams();
 
@@ -16,42 +13,43 @@ const productService = {
         }
 
         const query = params.toString();
-        const endpoint = `/api/Productos${query ? `?${query}` : ""}`;
 
-        return apiRequest(endpoint, {
-            auth: false
+        return apiRequest(`/api/Productos${query ? `?${query}` : ""}`, {
+            auth: false,
         });
     },
 
-    // Obtener un producto por su ID.
     obtenerPorId(id) {
         return apiRequest(`/api/Productos/${id}`, {
-            auth: false
+            auth: false,
         });
     },
 
-    // Crear producto (administrador).
     crear(producto) {
         return apiRequest("/api/Productos", {
             method: "POST",
-            body: producto
+            body: producto,
         });
     },
 
-    // Actualizar producto (administrador).
     actualizar(id, producto) {
         return apiRequest(`/api/Productos/${id}`, {
             method: "PUT",
-            body: producto
+            body: producto,
         });
     },
 
-    // Desactivar producto (administrador).
     desactivar(id) {
         return apiRequest(`/api/Productos/${id}`, {
-            method: "DELETE"
+            method: "DELETE",
         });
-    }
+    },
+
+    eliminar(id) {
+        return apiRequest(`/api/Productos/${id}`, {
+            method: "DELETE",
+        });
+    },
 };
 
 export default productService;

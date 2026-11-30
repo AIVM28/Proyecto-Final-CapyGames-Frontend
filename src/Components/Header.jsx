@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -32,6 +31,8 @@ function Header() {
 
     // SINCRONIZAR BUSCADOR CON LA URL
     useEffect(() => {
+    // Sincroniza el buscador con el parámetro de búsqueda de la URL.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
         setBusqueda(searchParams.get("buscar") || "");
     }, [searchParams]);
 
